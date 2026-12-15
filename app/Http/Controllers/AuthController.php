@@ -58,14 +58,21 @@ class AuthController
         }
 
         // 3. User Lookup via Prepared Statement (SQL Injection Safe)
-        $user = Database::fetch(
-            "SELECT u.*, r.name as role_name, r.display_name as role_label 
-             FROM users u 
-             JOIN roles r ON u.role_id = r.id 
-             WHERE u.name = ? OR u.email = ? OR u.full_name = ? 
-             LIMIT 1",
-            [$username, $username, $username]
+        // Username first, then email; full name only when it belongs to exactly one user
+        $candidates = Database::query(
+            "SELECT u.*, r.name as role_name, r.display_name as role_label,
+                    (u.name = ? OR u.email = ?) AS matched_login
+             FROM users u
+             JOIN roles r ON u.role_id = r.id
+             WHERE u.name = ? OR u.email = ? OR u.full_name = ?
+             ORDER BY (u.name = ?) DESC, (u.email = ?) DESC, u.id ASC
+             LIMIT 2",
+            [$username, $username, $username, $username, $username, $username, $username]
         );
+        $user = $candidates[0] ?? null;
+        if ($user && !(int)$user['matched_login'] && count($candidates) > 1) {
+            $user = null; // Ambiguous full name: refuse instead of guessing which person
+        }
 
         // 4. Verify Password with Timing Attack Mitigation (OWASP ASVS 2.1.8)
         $isValid = false;

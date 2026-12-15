@@ -274,6 +274,9 @@ class ReportController
             'ปัญหาและอุปสรรค'
         ]);
 
+        // Text typed by users must not start an Excel formula (=, +, -, @, tab, CR); numbers are left as-is
+        $text = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'" . $v : (string)$v;
+
         foreach ($projects as $r) {
             $isMain = empty($r['parent_id']);
             $level = $isMain ? 'โครงการหลัก' : 'กิจกรรมหลัก';
@@ -281,11 +284,11 @@ class ReportController
             $statusLabel = \App\Enums\ProjectStatus::labelFor($r['status']);
 
             fputcsv($output, [
-                $r['project_code'] ?? '',
-                $r['name'],
+                $text($r['project_code'] ?? ''),
+                $text($r['name']),
                 $level,
                 $r['fiscal_year'] ?? '',
-                $r['department_name'] ?? '',
+                $text($r['department_name'] ?? ''),
                 number_format((float)$r['budget'], 2, '.', ''),
                 number_format((float)$r['disbursed_amount'], 2, '.', ''),
                 number_format((float)$remaining, 2, '.', ''),
@@ -295,8 +298,8 @@ class ReportController
                 $r['evaluation_grade'] ?? '-',
                 $r['start_date'] ?? '',
                 $r['end_date'] ?? '',
-                $r['responsible_name'] ?? $r['responsible_person'] ?? '',
-                $r['problem_description'] ?? ''
+                $text($r['responsible_name'] ?? $r['responsible_person'] ?? ''),
+                $text($r['problem_description'] ?? '')
             ]);
         }
 

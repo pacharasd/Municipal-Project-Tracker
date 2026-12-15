@@ -90,6 +90,11 @@ class UserController
         }
 
         $roleId = !empty($_POST['role_id']) ? (int)$_POST['role_id'] : 1; // Default to Admin
+        if (!self::roleExists($roleId)) {
+            Session::flash('error', 'บทบาทผู้ใช้งานที่เลือกไม่ถูกต้อง');
+            header('Location: ' . Router::url('/users'));
+            exit;
+        }
         $hash = password_hash($password, PASSWORD_BCRYPT);
 
         try {
@@ -206,7 +211,19 @@ class UserController
         }
 
         if (!empty($_POST['role_id'])) {
-            $updateData['role_id'] = (int)$_POST['role_id'];
+            $newRoleId = (int)$_POST['role_id'];
+            if (!self::roleExists($newRoleId)) {
+                Session::flash('error', 'บทบาทผู้ใช้งานที่เลือกไม่ถูกต้อง');
+                header('Location: ' . Router::url('/users'));
+                exit;
+            }
+            // Never demote the last administrator (nobody could manage users afterwards)
+            if (self::isAdminRole((int)$user['role_id']) && !self::isAdminRole($newRoleId) && self::countAdmins() <= 1) {
+                Session::flash('error', 'ไม่สามารถเปลี่ยนบทบาทได้ เนื่องจากเป็นผู้ดูแลระบบคนสุดท้าย กรุณาเพิ่มผู้ดูแลระบบคนอื่นก่อน');
+                header('Location: ' . Router::url('/users'));
+                exit;
+            }
+            $updateData['role_id'] = $newRoleId;
         }
 
         if (!empty($newPassword)) {
@@ -287,5 +304,28 @@ class UserController
         Session::flash('success', "ลบผู้ใช้ '{$user['name']}' ออกจากระบบเรียบร้อยแล้ว");
         header('Location: ' . Router::url('/users'));
         exit;
+    }
+
+    private static function roleExists(int $roleId): bool
+    {
+        return (int)Database::fetchColumn("SELECT COUNT(*) FROM roles WHERE id = ?", [$roleId]) > 0;
+    }
+
+    /** Same rule as Auth::isAdmin(): role name admin/administrator, or role id 1. */
+    private static function isAdminRole(int $roleId): bool
+    {
+        if ($roleId === 1) {
+            return true;
+        }
+        $name = strtolower((string)Database::fetchColumn("SELECT name FROM roles WHERE id = ?", [$roleId]));
+        return in_array($name, ['admin', 'administrator'], true);
+    }
+
+    private static function countAdmins(): int
+    {
+        return (int)Database::fetchColumn(
+            "SELECT COUNT(*) FROM users u LEFT JOIN roles r ON u.role_id = r.id
+             WHERE u.role_id = 1 OR LOWER(r.name) IN ('admin', 'administrator')"
+        );
     }
 }

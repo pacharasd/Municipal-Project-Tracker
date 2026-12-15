@@ -16,7 +16,8 @@ class BudgetService
         }
 
         return Database::transaction(function() use ($projectId, $amount, $date, $description, $recipient, $evidenceFile) {
-            $project = Database::fetch("SELECT * FROM projects WHERE id = ?", [$projectId]);
+            // FOR UPDATE: a second concurrent disbursement waits here, so it reads the new total
+            $project = Database::fetch("SELECT * FROM projects WHERE id = ? FOR UPDATE", [$projectId]);
             if (!$project) {
                 throw new Exception("ไม่พบข้อมูลโครงการที่ระบุ");
             }
@@ -118,7 +119,7 @@ class BudgetService
             $projectId = (int)$disb['project_id'];
             $amount = (float)$disb['amount'];
 
-            $project = Database::fetch("SELECT * FROM projects WHERE id = ?", [$projectId]);
+            $project = Database::fetch("SELECT * FROM projects WHERE id = ? FOR UPDATE", [$projectId]);
             if ($project) {
                 $newDisbursed = max(0, (float)$project['disbursed_amount'] - $amount);
                 Database::update('projects', ['disbursed_amount' => $newDisbursed], "id = ?", [$projectId]);
