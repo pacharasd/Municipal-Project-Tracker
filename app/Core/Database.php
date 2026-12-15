@@ -123,24 +123,8 @@ class Database
                 exit;
             }
 
-            // Check and auto-import schema if tables do not exist yet
+            // Auto-import schema only into an empty database (no ?action=repair_db: it wiped live data)
             self::ensureSchemaImported(self::$instance);
-
-            // Handle manual action trigger from setup screen (Restricted to uninitialized DB or Administrator)
-            if (isset($_GET['action']) && in_array($_GET['action'], ['install_db', 'repair_db'], true)) {
-                $hasUsersTable = false;
-                try {
-                    $hasUsersTable = !empty(self::$instance->query("SHOW TABLES LIKE 'users'")->fetch());
-                } catch (\Throwable $e) {}
-
-                $isAllowed = (!$hasUsersTable) || (class_exists('App\Core\Auth') && \App\Core\Auth::isAdmin());
-                if ($isAllowed) {
-                    self::importSchema(self::$instance);
-                    $cleanUrl = strtok($_SERVER["REQUEST_URI"] ?? '/dashboard', '?');
-                    header("Location: " . ($cleanUrl ?: '/dashboard'));
-                    exit;
-                }
-            }
         }
 
         return self::$instance;
@@ -251,19 +235,25 @@ class Database
         return $queries;
     }
 
+    /**
+     * Number of tables in the current database, or null if it cannot be checked.
+     */
+    private static function countTables(PDO $pdo): ?int
+    {
+        try {
+            return count($pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN));
+        } catch (\Throwable $e) {
+            error_log("Database table check failed: " . $e->getMessage());
+            return null;
+        }
+    }
+
     private static function ensureSchemaImported(PDO $pdo): void
     {
         try {
-            $hasUsers = false;
-            $hasProjects = false;
-            try {
-                $hasUsers = !empty($pdo->query("SHOW TABLES LIKE 'users'")->fetch());
-                $hasProjects = !empty($pdo->query("SHOW TABLES LIKE 'projects'")->fetch());
-            } catch (\Throwable $e) {
-                // Ignore check error
-            }
-
-            if (!$hasUsers || !$hasProjects) {
+            // Auto-install only into a brand-new, empty database. The SQL file drops every table,
+            // so a partial database or a failed check (null) must never trigger an import.
+            if (self::countTables($pdo) === 0) {
                 self::importSchema($pdo);
             }
 
@@ -413,6 +403,14 @@ class Database
         $host = $_ENV['DB_HOST'] ?? '127.0.0.1';
         $port = $_ENV['DB_PORT'] ?? '3306';
 
+        if (!self::showErrorDetails()) {
+            if ($e) {
+                error_log("Database tables missing: " . $e->getMessage());
+            }
+            $e = null;
+            $db = $user = $host = $port = '(ซ่อนไว้)';
+        }
+
         if ($isJson) {
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
@@ -544,8 +542,22 @@ class Database
         <?php
     }
 
+    /**
+     * Show DB error details (raw message, host, database, user) only when APP_DEBUG=true.
+     */
+    private static function showErrorDetails(): bool
+    {
+        return filter_var($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG') ?: false, FILTER_VALIDATE_BOOLEAN);
+    }
+
     private static function renderConnectionError(PDOException $e, string $host, string $port, string $db, string $user): void
     {
+        if (!self::showErrorDetails()) {
+            error_log("Database connection error: " . $e->getMessage());
+            $e = new PDOException('ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ');
+            $host = $port = $db = $user = '(ซ่อนไว้)';
+        }
+
         $isJson = (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'))
             || (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest');
 
