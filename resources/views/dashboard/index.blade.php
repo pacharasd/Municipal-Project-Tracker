@@ -407,10 +407,9 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                     </div>
 
                     <!-- 5-Item Legend (6 cols) -->
-                    <div class="xl:col-span-6 grid gap-2.5 text-sm sm:text-base min-w-0" role="list" aria-label="จำนวนโครงการแยกตามสถานะ">
+                    <div class="xl:col-span-6 grid gap-2.5 text-sm sm:text-base min-w-0" aria-label="จำนวนโครงการแยกตามสถานะ">
                         <!-- 1. ยังไม่เริ่ม (Modern Tech Indigo) -->
                         <a href="<?= htmlspecialchars($statusLinks['not_started'], ENT_QUOTES, 'UTF-8') ?>"
-                           role="listitem"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-indigo-400/70 dark:hover:border-indigo-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-4 h-4 rounded-full bg-[#6366f1] shrink-0 shadow-[0_0_8px_rgba(99,102,241,0.5)] group-hover:scale-110 transition-transform"></span>
@@ -427,7 +426,6 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
                         <!-- 2. กำลังดำเนินการ (Electric Sky Blue) -->
                         <a href="<?= htmlspecialchars($statusLinks['in_progress'], ENT_QUOTES, 'UTF-8') ?>"
-                           role="listitem"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-sky-400/70 dark:hover:border-sky-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-4 h-4 rounded-full bg-[#0ea5e9] shrink-0 shadow-[0_0_8px_rgba(14,165,233,0.5)] group-hover:scale-110 transition-transform"></span>
@@ -444,7 +442,6 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
                         <!-- 3. เสร็จสิ้น (Luminous Jade Mint) -->
                         <a href="<?= htmlspecialchars($statusLinks['completed'], ENT_QUOTES, 'UTF-8') ?>"
-                           role="listitem"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-emerald-400/70 dark:hover:border-emerald-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-4 h-4 rounded-full bg-[#10b981] shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.5)] group-hover:scale-110 transition-transform"></span>
@@ -461,7 +458,6 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
                         <!-- 4. มีปัญหา (Radiant Coral Crimson) -->
                         <a href="<?= htmlspecialchars($statusLinks['has_problem'], ENT_QUOTES, 'UTF-8') ?>"
-                           role="listitem"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-rose-400/70 dark:hover:border-rose-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-4 h-4 rounded-full bg-[#f43f5e] shrink-0 shadow-[0_0_8px_rgba(244,63,94,0.5)] group-hover:scale-110 transition-transform"></span>
@@ -478,7 +474,6 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
                         <!-- 5. ยกเลิก (Deep Graphite Slate) -->
                         <a href="<?= htmlspecialchars($statusLinks['cancelled'], ENT_QUOTES, 'UTF-8') ?>"
-                           role="listitem"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-slate-400/70 dark:hover:border-slate-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span class="w-4 h-4 rounded-full bg-[#64748b] shrink-0 shadow-[0_0_8px_rgba(100,116,139,0.3)] group-hover:scale-110 transition-transform"></span>
@@ -547,7 +542,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             </div>
                         </div>
                     </div>
-                    <div class="xl:col-span-6 grid gap-2.5 text-sm sm:text-base min-w-0" role="list" aria-label="จำนวนโครงการหลักแยกตามเกรด">
+                    <div class="xl:col-span-6 grid gap-2.5 text-sm sm:text-base min-w-0" aria-label="จำนวนโครงการหลักแยกตามเกรด">
                         <?php foreach ($gradeMeta as $gradeKey => $meta): ?>
                             <?php
                             $gradeCount = (int)($gradeDistribution[$gradeKey] ?? 0);
@@ -556,7 +551,6 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             $gradeHref = $gradeLinks[$gradeKey];
                             ?>
                             <a href="<?= htmlspecialchars($gradeHref, ENT_QUOTES, 'UTF-8') ?>"
-                               role="listitem"
                                aria-label="ดูรายละเอียดโครงการหลัก <?= htmlspecialchars($gradeDisplayLabel, ENT_QUOTES, 'UTF-8') ?> จำนวน <?= number_format($gradeCount) ?> โครงการ (<?= number_format($gradePct, 1) ?>%)"
                                class="group flex items-center justify-between gap-3 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-emerald-400/70 dark:hover:border-emerald-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 px-3 sm:px-4 py-3 sm:py-3.5 transition-all cursor-pointer">
                                 <div class="flex items-center gap-3 min-w-0">

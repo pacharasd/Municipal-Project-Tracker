@@ -2,7 +2,7 @@
 <html lang="th" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -132,8 +132,8 @@
                             300: '#6ee7b7',
                             400: '#34d399',
                             500: '#10b981',  // Main vibrant neon green
-                            600: '#059669',
-                            700: '#047857',
+                            600: '#047857',  // WCAG 1.4.3: white text on it = 5.5:1 (was #059669 = 3.76:1)
+                            700: '#065f46',  // keeps hover darker than 600
                             800: '#065f46',
                             900: '#064e3b',
                         },
@@ -664,26 +664,29 @@
     </script>
 
     <!-- Alpine.js, Lucide Icons & Chart.js (Local Offline-First with CDN fallback) -->
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= \App\Core\Router::url('/js/chart.umd.min.js') ?>"></script>
+    <!-- defer: these no longer block the first paint. Deferred scripts run in order before
+         DOMContentLoaded, which is when the dashboard charts and the icons are created. -->
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/chart.umd.min.js') ?>"></script>
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/lucide.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
-        if (typeof Chart === 'undefined') {
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-            s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
-            document.head.appendChild(s);
-        } else {
-            // Enterprise standard: Debounce chart resize during layout transitions to maintain locked 60-120fps
-            Chart.defaults.resizeDelay = 150;
-        }
-    </script>
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= \App\Core\Router::url('/js/lucide.min.js') ?>"></script>
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
-        if (typeof lucide === 'undefined') {
-            const s = document.createElement('script');
-            s.src = 'https://unpkg.com/lucide@latest';
-            s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
-            document.head.appendChild(s);
-        }
+        // CDN fallback, checked after the deferred local files had their chance to run
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof Chart === 'undefined') {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
+                document.head.appendChild(s);
+            } else {
+                // Enterprise standard: Debounce chart resize during layout transitions to maintain locked 60-120fps
+                Chart.defaults.resizeDelay = 150;
+            }
+            if (typeof lucide === 'undefined') {
+                const s = document.createElement('script');
+                s.src = 'https://unpkg.com/lucide@latest';
+                s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
+                document.head.appendChild(s);
+            }
+        });
     </script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/alpine.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">

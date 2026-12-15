@@ -464,7 +464,8 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
 
                     <!-- Previous Page -->
                     <button type="button" 
-                            @click="if(budgetPage > 1) budgetPage--" 
+                            aria-label="หน้าก่อนหน้า"
+                            @click="if(budgetPage > 1) budgetPage--"
                             :disabled="budgetPage === 1"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -496,7 +497,8 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
 
                     <!-- Next Page -->
                     <button type="button" 
-                            @click="if(budgetPage < totalBudgetPages) budgetPage++" 
+                            aria-label="หน้าถัดไป"
+                            @click="if(budgetPage < totalBudgetPages) budgetPage++"
                             :disabled="budgetPage === totalBudgetPages"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <span class="hidden sm:inline font-sans">ถัดไป</span>
@@ -704,7 +706,8 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
 
                     <!-- Prev Page -->
                     <button type="button" 
-                            @click="if(disbPage > 1) disbPage--" 
+                            aria-label="หน้าก่อนหน้า"
+                            @click="if(disbPage > 1) disbPage--"
                             :disabled="disbPage === 1"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -736,7 +739,8 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
 
                     <!-- Next Page -->
                     <button type="button" 
-                            @click="if(disbPage < totalDisbPages) disbPage++" 
+                            aria-label="หน้าถัดไป"
+                            @click="if(disbPage < totalDisbPages) disbPage++"
                             :disabled="disbPage === totalDisbPages"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <span class="hidden sm:inline font-sans">ถัดไป</span>

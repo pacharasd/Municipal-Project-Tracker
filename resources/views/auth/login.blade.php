@@ -112,8 +112,8 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                             300: '#6ee7b7',
                             400: '#34d399',
                             500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
+                            600: '#047857',  // WCAG 1.4.3: white text on it = 5.5:1 (was #059669 = 3.76:1)
+                            700: '#065f46',
                             800: '#065f46',
                             900: '#064e3b',
                         }
@@ -124,8 +124,9 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
     </script>
 
     <!-- Alpine.js & Lucide Icons (Self-Hosted Offline-First) -->
+    <!-- defer: no longer blocks the first paint; icons are created on DOMContentLoaded (safeIcons) -->
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/lucide.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/alpine.min.js') ?>"></script>
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= Router::url('/js/lucide.min.js') ?>"></script>
     <style>
         body { font-family: 'Sarabun', sans-serif; }
         h1, h2, h3, h4, .font-heading { font-family: 'Prompt', sans-serif; }
@@ -418,7 +419,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
     </main>
 
     <!-- Page Footer -->
-    <footer class="w-full border-t border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-[#0f121a]/50 py-3 px-4 text-center relative z-20 text-xs text-slate-400 dark:text-slate-500">
+    <footer class="w-full border-t border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-[#0f121a]/50 py-3 px-4 text-center relative z-20 text-xs text-slate-500 dark:text-slate-400">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div>
                 ระบบติดตามและบริหารโครงการเทศบาล (Municipal Project Tracker)
