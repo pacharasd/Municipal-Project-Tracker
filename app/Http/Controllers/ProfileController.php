@@ -45,7 +45,7 @@ class ProfileController
         }
 
         // Check duplicate username for another user
-        $existsName = Database::fetchColumn("SELECT COUNT(*) FROM users WHERE name = ? AND id != ?", [$name, $userId]);
+        $existsName = Database::fetchColumn("SELECT COUNT(*) FROM users WHERE (name = ? OR email = ?) AND id != ?", [$name, $name, $userId]); // email too: login matches name or email
         if ($existsName > 0) {
             Session::flash('error', "ชื่อผู้ใช้งาน (Username) '{$name}' ถูกใช้งานโดยผู้ใช้อื่นแล้ว");
             header('Location: ' . $redirect);

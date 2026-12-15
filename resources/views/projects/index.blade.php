@@ -336,11 +336,8 @@ window.mainProjectsPage = function mainProjectsPage() {
             } else {
                 url.searchParams.delete('search');
             }
-            if (this.fiscalYearFilter) {
-                url.searchParams.set('fiscal_year_id', this.fiscalYearFilter);
-            } else {
-                url.searchParams.delete('fiscal_year_id');
-            }
+            // No year in the URL means "current fiscal year" on the server, so "all years" must be explicit
+            url.searchParams.set('fiscal_year_id', this.fiscalYearFilter || 'all');
             if (this.currentPage > 1) {
                 url.searchParams.set('page', this.currentPage);
             } else {

@@ -211,6 +211,24 @@ $title = 'ประวัติการใช้งานและการต�
         </div>
     </div>
 
+    <?php if (($totalBatches ?? 1) > 1): ?>
+    <!-- Batch navigation: the log is loaded 500 rows at a time (search above covers the current batch) -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2.5 bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 rounded-2xl text-xs text-slate-600 dark:text-slate-300">
+        <span>
+            แสดงชุดที่ <strong class="text-slate-900 dark:text-white"><?= (int)$batch ?></strong> จาก <?= (int)$totalBatches ?>
+            (ชุดละ 500 รายการ จากทั้งหมด <?= number_format((int)$totalLogs) ?> รายการ) — การค้นหาจะค้นเฉพาะชุดที่แสดงอยู่
+        </span>
+        <div class="flex items-center gap-2">
+            <?php if ($batch > 1): ?>
+                <a href="<?= \App\Core\Router::url('/audit-logs') ?>?batch=<?= (int)$batch - 1 ?>" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold">&larr; ใหม่กว่า</a>
+            <?php endif; ?>
+            <?php if ($batch < $totalBatches): ?>
+                <a href="<?= \App\Core\Router::url('/audit-logs') ?>?batch=<?= (int)$batch + 1 ?>" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold">เก่ากว่า &rarr;</a>
+            <?php endif; ?>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Audit Log Table -->
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">

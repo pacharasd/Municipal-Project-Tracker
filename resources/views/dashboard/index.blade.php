@@ -322,6 +322,8 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
         $statusBaseParams = [];
         if (isset($selectedYearId) && $selectedYearId !== 'all' && $selectedYearId !== '') {
             $statusBaseParams['fiscal_year_id'] = (string)$selectedYearId;
+        } else {
+            $statusBaseParams['fiscal_year_id'] = 'all'; // projects page defaults to the current year
         }
         $statusKeys = ['not_started', 'in_progress', 'completed', 'has_problem', 'cancelled'];
         $statusLinks = [];
@@ -518,6 +520,8 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 $gradeBaseParams = [];
                 if (isset($selectedYearId) && $selectedYearId !== 'all' && $selectedYearId !== '') {
                     $gradeBaseParams['fiscal_year_id'] = (string)$selectedYearId;
+                } else {
+                    $gradeBaseParams['fiscal_year_id'] = 'all';
                 }
                 $gradeLinks = [];
                 foreach (array_keys($gradeMeta) as $gKey) {

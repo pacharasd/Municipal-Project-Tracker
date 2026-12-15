@@ -19,8 +19,21 @@ class ProjectController
     {
         $rawEvaluation = $_GET['evaluation'] ?? '';
         $validEvaluations = ['evaluated', 'ungraded', 'A+', 'A', 'B', 'C', 'D'];
+
+        // Default to the current fiscal year (like the dashboard) so the page does not load every
+        // year's projects at once; ?fiscal_year_id=all shows all years.
+        $rawYear = $_GET['fiscal_year_id'] ?? null;
+        if ($rawYear === 'all') {
+            $yearFilter = '';
+        } elseif ($rawYear === null || $rawYear === '') {
+            $activeYear = \App\Services\FiscalYearService::getActiveYear();
+            $yearFilter = !empty($activeYear['id']) ? (string)(int)$activeYear['id'] : '';
+        } else {
+            $yearFilter = $rawYear;
+        }
+
         $filters = [
-            'fiscal_year_id' => $_GET['fiscal_year_id'] ?? '',
+            'fiscal_year_id' => $yearFilter,
             'department_id'  => $_GET['department_id'] ?? '',
             'category_id'    => $_GET['category_id'] ?? '',
             'status'         => $_GET['status'] ?? '',

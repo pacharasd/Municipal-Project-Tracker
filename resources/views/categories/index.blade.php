@@ -415,7 +415,7 @@ window.categoriesPage = function categoriesPage() {
 
                     <!-- Footer Card Action: Filter Projects -->
                     <div class="mt-5 pt-3 border-t border-slate-100 dark:border-white/[0.06]">
-                        <a href="<?= Router::url('/projects?category_id=' . $cat['id']) ?>" 
+                        <a href="<?= Router::url('/projects?fiscal_year_id=all&category_id=' . $cat['id']) ?>" 
                            class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                             <span>ดูโครงการในหมวดหมู่นี้ (<?= number_format($pCount) ?>)</span>
@@ -594,7 +594,7 @@ window.categoriesPage = function categoriesPage() {
                                 <?= $idx++ ?>
                             </td>
                             <td class="py-4 px-4">
-                                <a href="<?= Router::url('/projects?category_id=' . $cat['id']) ?>" 
+                                <a href="<?= Router::url('/projects?fiscal_year_id=all&category_id=' . $cat['id']) ?>" 
                                    class="font-bold text-sm text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors block">
                                     <?= htmlspecialchars($cat['name']) ?>
                                 </a>
@@ -630,7 +630,7 @@ window.categoriesPage = function categoriesPage() {
                             </td>
                             <td class="py-4 px-4 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <a href="<?= Router::url('/projects?category_id=' . $cat['id']) ?>" 
+                                    <a href="<?= Router::url('/projects?fiscal_year_id=all&category_id=' . $cat['id']) ?>" 
                                        class="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 transition cursor-pointer" title="ดูโครงการ">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </a>
@@ -999,7 +999,7 @@ window.categoriesPage = function categoriesPage() {
                 </template>
 
                 <template x-if="deleteData.project_count > 0">
-                    <a :href="'<?= Router::url('/projects?category_id=') ?>' + deleteData.id"
+                    <a :href="'<?= Router::url('/projects?fiscal_year_id=all&category_id=') ?>' + deleteData.id"
                        class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md shadow-amber-500/20 transition cursor-pointer flex items-center gap-1.5">
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         <span>ไปจัดการโครงการ</span>
