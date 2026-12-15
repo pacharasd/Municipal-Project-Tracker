@@ -157,12 +157,19 @@ class ProgressService
             return;
         }
 
+        // Cancelled sub-projects are out of the plan: they do not count in the average or block completion.
+        // Only when every sub-project is cancelled does the parent use them all (and become cancelled).
+        $active = array_values(array_filter($subs, fn($s) => $s['status'] !== 'cancelled'));
+        if (!empty($active)) {
+            $subs = $active;
+        }
+
         $totalProgress = 0.0;
         $count = count($subs);
         $allCompleted = true;
         $hasAnyProblem = false;
         $hasAnyInProgress = false;
-        $allCancelled = true;
+        $allCancelled = empty($active);
 
         foreach ($subs as $s) {
             $totalProgress += (float)$s['progress'];
