@@ -413,6 +413,13 @@ class SubProjectController
             "SELECT COALESCE(SUM(budget), 0) FROM projects WHERE parent_id = ? AND id != ?",
             [$project['parent_id'], $subId]
         );
+        // Budget below what is already disbursed would make disbursed > budget: Administrator override only
+        $alreadyDisbursed = (float)($project['disbursed_amount'] ?? 0);
+        if ($newBudget < $alreadyDisbursed && !Auth::isAdmin()) {
+            Session::flash('error', "ไม่สามารถลดงบประมาณกิจกรรมหลักเหลือ " . number_format($newBudget, 2) . " บาท ได้ เนื่องจากเบิกจ่ายไปแล้ว " . number_format($alreadyDisbursed, 2) . " บาท (ต้องให้ผู้ดูแลระบบดำเนินการ)");
+            header('Location: ' . Router::url("/sub-projects/{$subId}"));
+            exit;
+        }
         $maxAllowed = max(0, $parentBudget - $otherSubsBudget);
         if ($parent && $newBudget > $maxAllowed) {
             Session::flash('error', "งบประมาณกิจกรรมหลัก (" . number_format($newBudget, 2) . " บาท) เกินกว่างบประมาณคงเหลือของโครงการหลักที่สามารถจัดสรรได้ (สามารถจัดสรรได้สูงสุด: " . number_format($maxAllowed, 2) . " บาท)");

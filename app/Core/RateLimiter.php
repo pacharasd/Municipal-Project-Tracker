@@ -29,6 +29,12 @@ class RateLimiter
     public const DEFAULT_DECAY_MINUTES = 15;
 
     /**
+     * Failures allowed from one IP across all usernames. Many staff share one office IP,
+     * so the IP limit is much higher than the per-account limit (DEFAULT_MAX_ATTEMPTS).
+     */
+    public const IP_MAX_ATTEMPTS = 30;
+
+    /**
      * Flag indicating if table existence has already been verified in current process.
      */
     private static bool $tableEnsured = false;
@@ -93,7 +99,7 @@ class RateLimiter
         $sql = "SELECT TIMESTAMPDIFF(SECOND, attempted_at, NOW()) as elapsed_sec 
                 FROM login_attempts 
                 WHERE (ip_address = ? OR (username = ? AND username != ''))
-                  AND status IN ('failure', 'locked')
+                  AND status = 'failure'
                   AND attempted_at >= NOW() - INTERVAL ? MINUTE 
                 ORDER BY attempted_at DESC 
                 LIMIT 1";
@@ -180,19 +186,21 @@ class RateLimiter
 
         try {
             Database::query(
-                "DELETE FROM login_attempts 
-                 WHERE (ip_address = ? OR (username = ? AND username != '')) 
+                // Only this account's failures: a colleague logging in from the same office IP
+                // must not reset an attacker's count on someone else's account.
+                "DELETE FROM login_attempts
+                 WHERE username = ? AND username != ''
                    AND status IN ('failure', 'locked')",
-                [$ip, $cleanUsername]
+                [$cleanUsername]
             );
         } catch (PDOException $e) {
             if (self::isMissingTableError($e) && self::ensureTable()) {
                 try {
                     Database::query(
-                        "DELETE FROM login_attempts 
-                         WHERE (ip_address = ? OR (username = ? AND username != '')) 
+                        "DELETE FROM login_attempts
+                         WHERE username = ? AND username != ''
                            AND status IN ('failure', 'locked')",
-                        [$ip, $cleanUsername]
+                        [$cleanUsername]
                     );
                 } catch (Throwable) {
                     // Fall through
@@ -221,7 +229,7 @@ class RateLimiter
                 "SELECT COUNT(*) as cnt 
                  FROM login_attempts 
                  WHERE ip_address = ? 
-                   AND status IN ('failure', 'locked') 
+                   AND status = 'failure' 
                    AND attempted_at >= NOW() - INTERVAL ? MINUTE",
                 [$ip, $decayMinutes]
             );
@@ -234,14 +242,14 @@ class RateLimiter
                     "SELECT COUNT(*) as cnt 
                      FROM login_attempts 
                      WHERE username = ? 
-                       AND status IN ('failure', 'locked') 
+                       AND status = 'failure' 
                        AND attempted_at >= NOW() - INTERVAL ? MINUTE",
                     [$cleanUsername, $decayMinutes]
                 );
                 $userCount = (int)($userRow['cnt'] ?? 0);
             }
 
-            return max($ipCount, $userCount);
+            return self::combineCounts($ipCount, $userCount);
         } catch (PDOException $e) {
             if (self::isMissingTableError($e) && self::ensureTable()) {
                 try {
@@ -249,7 +257,7 @@ class RateLimiter
                         "SELECT COUNT(*) as cnt 
                          FROM login_attempts 
                          WHERE ip_address = ? 
-                           AND status IN ('failure', 'locked') 
+                           AND status = 'failure' 
                            AND attempted_at >= NOW() - INTERVAL ? MINUTE",
                         [$ip, $decayMinutes]
                     );
@@ -261,13 +269,13 @@ class RateLimiter
                             "SELECT COUNT(*) as cnt 
                              FROM login_attempts 
                              WHERE username = ? 
-                               AND status IN ('failure', 'locked') 
+                               AND status = 'failure' 
                                AND attempted_at >= NOW() - INTERVAL ? MINUTE",
                             [$cleanUsername, $decayMinutes]
                         );
                         $userCount = (int)($userRow['cnt'] ?? 0);
                     }
-                    return max($ipCount, $userCount);
+                    return self::combineCounts($ipCount, $userCount);
                 } catch (Throwable) {
                     // Fall through to session fallback
                 }
@@ -277,11 +285,20 @@ class RateLimiter
             error_log('[RateLimiter::getRecentAttemptsCount] Database unavailable, using session fallback: ' . $e->getMessage());
             $ipCount = self::sessionGetAttempts($ip, $decayMinutes);
             $userCount = !empty($cleanUsername) ? self::sessionGetAttempts('user_' . md5($cleanUsername), $decayMinutes) : 0;
-            return max($ipCount, $userCount);
+            return self::combineCounts($ipCount, $userCount);
         } catch (Throwable $e) {
             error_log('[RateLimiter::getRecentAttemptsCount] ' . $e->getMessage());
             return self::sessionGetAttempts($ip, $decayMinutes);
         }
+    }
+
+    /**
+     * The account's own failures count toward the normal limit; the IP only counts once it
+     * reaches IP_MAX_ATTEMPTS (then it is returned as-is, which is over any per-account limit).
+     */
+    private static function combineCounts(int $ipCount, int $userCount): int
+    {
+        return max($userCount, $ipCount >= self::IP_MAX_ATTEMPTS ? $ipCount : 0);
     }
 
     /**
