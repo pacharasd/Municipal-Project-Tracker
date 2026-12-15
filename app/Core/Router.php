@@ -73,7 +73,8 @@ class Router
             }
 
             // Convert route pattern to regex e.g. /projects/{id}
-            $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[0-9a-zA-Z_-]+)', $route['path']);
+            // Dots allowed for file names (e.g. /uploads/{file}); slashes never, so no path traversal
+            $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[0-9a-zA-Z_.-]+)', $route['path']);
             $pattern = '#^' . $pattern . '$#';
 
             if (preg_match($pattern, $uri, $matches)) {

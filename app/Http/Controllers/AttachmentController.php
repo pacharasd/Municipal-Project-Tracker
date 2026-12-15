@@ -113,6 +113,57 @@ class AttachmentController
         exit;
     }
 
+    /**
+     * Serve an uploaded file to a logged-in user (route has the 'auth' middleware).
+     * Only names the app generated and still references in the database are served.
+     */
+    public function serve(string $file): void
+    {
+        $types = [
+            'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp',
+            'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls' => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ];
+
+        $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $isKnownName = preg_match('/^(att|disb)_\d+_[0-9a-f]{8}\.[a-z]+$/', $file) === 1 && isset($types[$ext]);
+        $isReferenced = $isKnownName && (
+            Database::fetchColumn("SELECT COUNT(*) FROM attachments WHERE file_path = ?", [$file])
+            || Database::fetchColumn("SELECT COUNT(*) FROM budget_disbursements WHERE evidence_file = ?", [$file])
+        );
+        // Uploads from the controllers have always landed in app/public/uploads (dirname(__DIR__, 2) = app/),
+        // older ones in public/uploads: look in both, move nothing.
+        $path = null;
+        foreach ([dirname(__DIR__, 3) . '/public/uploads/', dirname(__DIR__, 2) . '/public/uploads/'] as $dir) {
+            if (is_file($dir . $file)) {
+                $path = $dir . $file;
+                break;
+            }
+        }
+
+        if (!$isReferenced || $path === null) {
+            http_response_code(404);
+            echo 'ไม่พบไฟล์';
+            exit;
+        }
+
+        $inline = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'], true);
+        header('Content-Type: ' . $types[$ext]);
+        header('Content-Length: ' . filesize($path));
+        header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . $file . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=3600');
+        ini_set('zlib.output_compression', '0');
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        readfile($path);
+        exit;
+    }
+
     public function delete(string $id): void
     {
         if (!Auth::canManageProjects()) {

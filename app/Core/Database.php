@@ -61,6 +61,8 @@ class Database
                 PDO::ATTR_EMULATE_PREPARES   => false,
                 PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
                 PDO::MYSQL_ATTR_MULTI_STATEMENTS => true,
+                // Up to ~150 candidates below: cap each attempt so a down server cannot hang the page for minutes
+                PDO::ATTR_TIMEOUT            => 3,
             ];
 
             $lastException = null;
@@ -82,6 +84,10 @@ class Database
                                 break 4;
                             } catch (PDOException $ex) {
                                 $lastException = $ex;
+                                // Host unreachable (2002/2003/2005): other db/user/password combos cannot help, try the next host
+                                if (preg_match('/\[(2002|2003|2005)\]/', $ex->getMessage())) {
+                                    continue 4;
+                                }
                             }
                         }
                     }
@@ -121,6 +127,12 @@ class Database
                 }
                 self::renderConnectionError($lastException ?? new PDOException("ไม่สามารถเชื่อมต่อฐานข้อมูลได้"), $host, $port, $db, $user);
                 exit;
+            }
+
+            // A fallback candidate can silently point the app at a different database: make it visible
+            if ($_ENV['DB_DATABASE'] !== $db || $_ENV['DB_USERNAME'] !== $user) {
+                error_log("Database WARNING: .env asks for database '{$db}' as user '{$user}', "
+                    . "but connected to '{$_ENV['DB_DATABASE']}' as '{$_ENV['DB_USERNAME']}' (fallback). Please fix .env.");
             }
 
             // Auto-import schema only into an empty database (no ?action=repair_db: it wiped live data)
@@ -264,122 +276,145 @@ class Database
                 exit;
             }
 
-            // Auto-migrate newly added columns seamlessly
-            try {
-                $fullNameCol = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'full_name'")->fetch();
-                if (!$fullNameCol) {
-                    $pdo->exec("ALTER TABLE `users` ADD COLUMN `full_name` VARCHAR(150) NULL DEFAULT NULL AFTER `name`");
-                }
-                $emailCol = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'email'")->fetch();
-                if ($emailCol && strtolower($emailCol['Null'] ?? '') === 'no') {
-                    $pdo->exec("ALTER TABLE `users` MODIFY COLUMN `email` VARCHAR(150) NULL DEFAULT NULL");
-                }
-                $phoneCol = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'phone'")->fetch();
-                if ($phoneCol && strtolower($phoneCol['Null'] ?? '') === 'no') {
-                    $pdo->exec("ALTER TABLE `users` MODIFY COLUMN `phone` VARCHAR(50) NULL DEFAULT NULL");
-                }
-            } catch (\Throwable $e) {
-                error_log("Auto schema notice (users table): " . $e->getMessage());
-            }
+            // The column/index checks below cost ~40ms per request. Skip them once they have
+            // passed for this exact set of tables (an import or rebuild changes CREATE_TIME).
+            $schemaStamp = self::schemaStampFile($pdo);
+            $schemaChecked = $schemaStamp !== null && is_file($schemaStamp);
 
-            $colCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'responsible_person'")->fetch();
-            if (!$colCheck) {
-                $pdo->exec("ALTER TABLE `projects` ADD COLUMN `responsible_person` VARCHAR(255) NULL AFTER `responsible_user_id`");
+            if (!$schemaChecked) {
+                // Auto-migrate newly added columns seamlessly
+                try {
+                    $fullNameCol = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'full_name'")->fetch();
+                    if (!$fullNameCol) {
+                        $pdo->exec("ALTER TABLE `users` ADD COLUMN `full_name` VARCHAR(150) NULL DEFAULT NULL AFTER `name`");
+                    }
+                    $emailCol = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'email'")->fetch();
+                    if ($emailCol && strtolower($emailCol['Null'] ?? '') === 'no') {
+                        $pdo->exec("ALTER TABLE `users` MODIFY COLUMN `email` VARCHAR(150) NULL DEFAULT NULL");
+                    }
+                    $phoneCol = $pdo->query("SHOW COLUMNS FROM `users` LIKE 'phone'")->fetch();
+                    if ($phoneCol && strtolower($phoneCol['Null'] ?? '') === 'no') {
+                        $pdo->exec("ALTER TABLE `users` MODIFY COLUMN `phone` VARCHAR(50) NULL DEFAULT NULL");
+                    }
+                } catch (\Throwable $e) {
+                    error_log("Auto schema notice (users table): " . $e->getMessage());
+                }
+
+                $colCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'responsible_person'")->fetch();
+                if (!$colCheck) {
+                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `responsible_person` VARCHAR(255) NULL AFTER `responsible_user_id`");
+                    $pdo->exec("
+                        UPDATE `projects` p
+                        LEFT JOIN `users` u ON p.responsible_user_id = u.id
+                        LEFT JOIN `departments` d ON p.department_id = d.id
+                        SET p.responsible_person = COALESCE(u.name, d.name)
+                        WHERE p.responsible_person IS NULL OR p.responsible_person = ''
+                    ");
+                }
+
+                // Ensure category_id column exists in projects
+                $catColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'category_id'")->fetch();
+                if (!$catColCheck) {
+                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `category_id` BIGINT UNSIGNED NULL AFTER `department_id`");
+                }
+
+                // Ensure project_categories table exists with proper schema
                 $pdo->exec("
-                    UPDATE `projects` p
-                    LEFT JOIN `users` u ON p.responsible_user_id = u.id
-                    LEFT JOIN `departments` d ON p.department_id = d.id
-                    SET p.responsible_person = COALESCE(u.name, d.name)
-                    WHERE p.responsible_person IS NULL OR p.responsible_person = ''
+                    CREATE TABLE IF NOT EXISTS `project_categories` (
+                        `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                        `name` VARCHAR(100) NOT NULL UNIQUE,
+                        `description` TEXT NULL,
+                        `icon` VARCHAR(50) DEFAULT 'folder',
+                        `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+                        `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                        PRIMARY KEY (`id`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                ");
+
+                // Ensure project_code column exists for main projects
+                $codeColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'project_code'")->fetch();
+                if (!$codeColCheck) {
+                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `project_code` VARCHAR(50) NULL AFTER `parent_id`");
+                    try {
+                        $pdo->exec("ALTER TABLE `projects` ADD INDEX `idx_projects_code` (`project_code`)");
+                    } catch (\Throwable $e) {}
+                }
+
+            } // end schema checks (part 1)
+
+            // These run on every connection, so check with a plain (non-locking) SELECT first:
+            // an unconditional UPDATE/ALTER here locked every project row on every page view.
+
+            // Ensure existing main projects have a valid project_code if missing
+            $missingCode = $pdo->query("SELECT 1 FROM `projects` WHERE `parent_id` IS NULL AND (`project_code` IS NULL OR `project_code` = '') LIMIT 1")->fetch();
+            if ($missingCode) {
+                $pdo->exec("
+                    UPDATE `projects`
+                    SET `project_code` = CONCAT('PRJ-2569-', LPAD(id, 3, '0'))
+                    WHERE `parent_id` IS NULL AND (`project_code` IS NULL OR `project_code` = '')
                 ");
             }
 
-            // Ensure category_id column exists in projects
-            $catColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'category_id'")->fetch();
-            if (!$catColCheck) {
-                $pdo->exec("ALTER TABLE `projects` ADD COLUMN `category_id` BIGINT UNSIGNED NULL AFTER `department_id`");
-            }
-
-            // Ensure project_categories table exists with proper schema
-            $pdo->exec("
-                CREATE TABLE IF NOT EXISTS `project_categories` (
-                    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-                    `name` VARCHAR(100) NOT NULL UNIQUE,
-                    `description` TEXT NULL,
-                    `icon` VARCHAR(50) DEFAULT 'folder',
-                    `created_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-                    `updated_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                    PRIMARY KEY (`id`)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-            ");
-
-            // Ensure project_code column exists for main projects
-            $codeColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'project_code'")->fetch();
-            if (!$codeColCheck) {
-                $pdo->exec("ALTER TABLE `projects` ADD COLUMN `project_code` VARCHAR(50) NULL AFTER `parent_id`");
-                try {
-                    $pdo->exec("ALTER TABLE `projects` ADD INDEX `idx_projects_code` (`project_code`)");
-                } catch (\Throwable $e) {}
-            }
-
-            // Ensure existing main projects have a valid project_code if missing
-            $pdo->exec("
-                UPDATE `projects` 
-                SET `project_code` = CONCAT('PRJ-2569-', LPAD(id, 3, '0')) 
-                WHERE `parent_id` IS NULL AND (`project_code` IS NULL OR `project_code` = '')
-            ");
-
             // Ensure sub-projects strictly have NULL project_code
-            $pdo->exec("
-                UPDATE `projects` 
-                SET `project_code` = NULL 
-                WHERE `parent_id` IS NOT NULL
-            ");
-
-            // Ensure department_id in projects is nullable with default 1
-            try {
-                $pdo->exec("ALTER TABLE `projects` MODIFY COLUMN `department_id` BIGINT UNSIGNED NULL DEFAULT 1");
-            } catch (\Throwable $e) {}
-
-            // Ensure evaluation columns exist in projects
-            $evalColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'evaluation_score'")->fetch();
-            if (!$evalColCheck) {
-                try {
-                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_score` DECIMAL(5,2) NULL AFTER `progress_mode`");
-                } catch (\Throwable $e) {}
-                try {
-                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_grade` VARCHAR(10) NULL AFTER `evaluation_score`");
-                } catch (\Throwable $e) {}
-                try {
-                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluated_at` DATETIME NULL AFTER `evaluation_grade`");
-                } catch (\Throwable $e) {}
-                try {
-                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluated_by` BIGINT UNSIGNED NULL AFTER `evaluated_at`");
-                } catch (\Throwable $e) {}
-                try {
-                    $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_notes` TEXT NULL AFTER `evaluated_by`");
-                } catch (\Throwable $e) {}
+            $subWithCode = $pdo->query("SELECT 1 FROM `projects` WHERE `parent_id` IS NOT NULL AND `project_code` IS NOT NULL LIMIT 1")->fetch();
+            if ($subWithCode) {
+                $pdo->exec("
+                    UPDATE `projects`
+                    SET `project_code` = NULL
+                    WHERE `parent_id` IS NOT NULL AND `project_code` IS NOT NULL
+                ");
             }
 
-            // Performance Optimization: Ensure high-performance composite indexes exist
-            $indexesToAdd = [
-                ['projects', 'idx_projects_parent_fiscal', '(`parent_id`, `fiscal_year_id`)'],
-                ['projects', 'idx_projects_parent_status', '(`parent_id`, `status`)'],
-                ['projects', 'idx_projects_resp_status', '(`responsible_user_id`, `status`)'],
-                ['activities', 'idx_activities_proj_status', '(`project_id`, `status`)'],
-                ['audit_logs', 'idx_audit_created_at', '(`created_at`)'],
-                ['audit_logs', 'idx_audit_user_created', '(`user_id`, `created_at`)'],
-                ['notifications', 'idx_notifications_user_read', '(`user_id`, `is_read`, `created_at`)'],
-            ];
-
-            foreach ($indexesToAdd as [$table, $indexName, $cols]) {
+            if (!$schemaChecked) {
+                // Ensure department_id in projects is nullable with default 1
                 try {
-                    $exists = $pdo->query("SHOW INDEX FROM `{$table}` WHERE Key_name = '{$indexName}'")->fetch();
-                    if (!$exists) {
-                        $pdo->exec("ALTER TABLE `{$table}` ADD INDEX `{$indexName}` {$cols}");
+                    $deptCol = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'department_id'")->fetch();
+                    if ($deptCol && (strtolower($deptCol['Null'] ?? '') !== 'yes' || (string)($deptCol['Default'] ?? '') !== '1')) {
+                        $pdo->exec("ALTER TABLE `projects` MODIFY COLUMN `department_id` BIGINT UNSIGNED NULL DEFAULT 1");
                     }
                 } catch (\Throwable $e) {}
-            }
+
+                // Ensure evaluation columns exist in projects
+                $evalColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'evaluation_score'")->fetch();
+                if (!$evalColCheck) {
+                    try {
+                        $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_score` DECIMAL(5,2) NULL AFTER `progress_mode`");
+                    } catch (\Throwable $e) {}
+                    try {
+                        $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_grade` VARCHAR(10) NULL AFTER `evaluation_score`");
+                    } catch (\Throwable $e) {}
+                    try {
+                        $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluated_at` DATETIME NULL AFTER `evaluation_grade`");
+                    } catch (\Throwable $e) {}
+                    try {
+                        $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluated_by` BIGINT UNSIGNED NULL AFTER `evaluated_at`");
+                    } catch (\Throwable $e) {}
+                    try {
+                        $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_notes` TEXT NULL AFTER `evaluated_by`");
+                    } catch (\Throwable $e) {}
+                }
+
+                // Performance Optimization: Ensure high-performance composite indexes exist
+                $indexesToAdd = [
+                    ['projects', 'idx_projects_parent_fiscal', '(`parent_id`, `fiscal_year_id`)'],
+                    ['projects', 'idx_projects_parent_status', '(`parent_id`, `status`)'],
+                    ['projects', 'idx_projects_resp_status', '(`responsible_user_id`, `status`)'],
+                    ['activities', 'idx_activities_proj_status', '(`project_id`, `status`)'],
+                    ['audit_logs', 'idx_audit_created_at', '(`created_at`)'],
+                    ['audit_logs', 'idx_audit_user_created', '(`user_id`, `created_at`)'],
+                    ['notifications', 'idx_notifications_user_read', '(`user_id`, `is_read`, `created_at`)'],
+                ];
+
+                foreach ($indexesToAdd as [$table, $indexName, $cols]) {
+                    try {
+                        $exists = $pdo->query("SHOW INDEX FROM `{$table}` WHERE Key_name = '{$indexName}'")->fetch();
+                        if (!$exists) {
+                            $pdo->exec("ALTER TABLE `{$table}` ADD INDEX `{$indexName}` {$cols}");
+                        }
+                    } catch (\Throwable $e) {}
+                }
+
+            } // end schema checks (part 2)
 
             // Ensure 'staff' role exists in roles table
             try {
@@ -388,8 +423,53 @@ class Database
                     $pdo->exec("INSERT INTO `roles` (`name`, `display_name`, `description`, `created_at`, `updated_at`) VALUES ('staff', 'เจ้าหน้าที่ (Staff)', 'จัดการเพิ่ม ลบ แก้ไข กิจกรรมหลักและกิจกรรมย่อย', NOW(), NOW())");
                 }
             } catch (\Throwable $e) {}
+
+            if (!$schemaChecked && $schemaStamp !== null) {
+                // Name it after the schema as it is now, i.e. after the checks above changed it
+                $schemaStamp = self::schemaStampFile($pdo);
+                if ($schemaStamp !== null) {
+                    @file_put_contents($schemaStamp, date('c'));
+                }
+            }
         } catch (\Throwable $e) {
             error_log("Auto schema migration notice: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Bump when adding a new check to ensureSchemaImported(), so every server runs it once.
+     */
+    private const SCHEMA_CHECK_VERSION = '2026-12-15';
+
+    /**
+     * Marker file meaning "schema checks passed for these exact tables", or null when
+     * it cannot be used (then the checks simply run on every request, as before).
+     */
+    private static function schemaStampFile(PDO $pdo): ?string
+    {
+        try {
+            $dir = dirname(__DIR__, 2) . '/storage/cache';
+            if (!is_dir($dir) && !@mkdir($dir, 0775, true)) {
+                return null;
+            }
+            if (!is_writable($dir)) {
+                return null;
+            }
+            // The current columns and indexes: any import, rebuild or manual change gives a new signature.
+            // (Not CREATE_TIME: on Windows a dropped and re-created table keeps its old creation time.)
+            $columns = $pdo->query(
+                "SELECT CONCAT_WS(':', TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COALESCE(COLUMN_DEFAULT, 'NULL'))
+                 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() ORDER BY TABLE_NAME, COLUMN_NAME"
+            )->fetchAll(PDO::FETCH_COLUMN);
+            $indexes = $pdo->query(
+                "SELECT DISTINCT CONCAT_WS(':', TABLE_NAME, INDEX_NAME)
+                 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() ORDER BY 1"
+            )->fetchAll(PDO::FETCH_COLUMN);
+            $db = (string)$pdo->query("SELECT DATABASE()")->fetchColumn();
+            $signature = self::SCHEMA_CHECK_VERSION . '|' . $db . '|' . implode(',', $columns) . '|' . implode(',', $indexes);
+            return $dir . '/schema_' . md5($signature) . '.ok';
+        } catch (\Throwable $e) {
+            return null;
         }
     }
 

@@ -74,6 +74,7 @@ Router::post('/budgets/disbursements/{id}/delete', [BudgetController::class, 'de
 // Attachments Routes (Authenticated)
 Router::post('/attachments/upload', [AttachmentController::class, 'upload'], ['auth']);
 Router::post('/attachments/{id}/delete', [AttachmentController::class, 'delete'], ['auth']);
+Router::get('/uploads/{file}', [AttachmentController::class, 'serve'], ['auth']);
 
 // Reports Routes (Authenticated)
 Router::get('/reports', [ReportController::class, 'index'], ['auth']);
