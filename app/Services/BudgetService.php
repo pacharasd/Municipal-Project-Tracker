@@ -130,11 +130,13 @@ class BudgetService
                 }
             }
 
-            // Remove file if exists
+            // Remove file if exists. BudgetController saves to app/public/uploads, older files sit in public/uploads.
             if (!empty($disb['evidence_file'])) {
-                $filePath = dirname(__DIR__, 2) . '/public/uploads/' . $disb['evidence_file'];
-                if (file_exists($filePath)) {
-                    @unlink($filePath);
+                $fileName = basename($disb['evidence_file']);
+                foreach ([dirname(__DIR__, 2) . '/public/uploads/', dirname(__DIR__) . '/public/uploads/'] as $dir) {
+                    if (is_file($dir . $fileName)) {
+                        @unlink($dir . $fileName);
+                    }
                 }
             }
 

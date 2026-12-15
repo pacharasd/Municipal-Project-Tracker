@@ -280,6 +280,7 @@ class Database
             // passed for this exact set of tables (an import or rebuild changes CREATE_TIME).
             $schemaStamp = self::schemaStampFile($pdo);
             $schemaChecked = $schemaStamp !== null && is_file($schemaStamp);
+            $schemaFailed = false; // a swallowed failure below means: do not remember, retry next request
 
             if (!$schemaChecked) {
                 // Auto-migrate newly added columns seamlessly
@@ -297,6 +298,7 @@ class Database
                         $pdo->exec("ALTER TABLE `users` MODIFY COLUMN `phone` VARCHAR(50) NULL DEFAULT NULL");
                     }
                 } catch (\Throwable $e) {
+                    $schemaFailed = true;
                     error_log("Auto schema notice (users table): " . $e->getMessage());
                 }
 
@@ -337,7 +339,7 @@ class Database
                     $pdo->exec("ALTER TABLE `projects` ADD COLUMN `project_code` VARCHAR(50) NULL AFTER `parent_id`");
                     try {
                         $pdo->exec("ALTER TABLE `projects` ADD INDEX `idx_projects_code` (`project_code`)");
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                 }
 
             } // end schema checks (part 1)
@@ -372,26 +374,26 @@ class Database
                     if ($deptCol && (strtolower($deptCol['Null'] ?? '') !== 'yes' || (string)($deptCol['Default'] ?? '') !== '1')) {
                         $pdo->exec("ALTER TABLE `projects` MODIFY COLUMN `department_id` BIGINT UNSIGNED NULL DEFAULT 1");
                     }
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) { $schemaFailed = true; }
 
                 // Ensure evaluation columns exist in projects
                 $evalColCheck = $pdo->query("SHOW COLUMNS FROM `projects` LIKE 'evaluation_score'")->fetch();
                 if (!$evalColCheck) {
                     try {
                         $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_score` DECIMAL(5,2) NULL AFTER `progress_mode`");
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                     try {
                         $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_grade` VARCHAR(10) NULL AFTER `evaluation_score`");
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                     try {
                         $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluated_at` DATETIME NULL AFTER `evaluation_grade`");
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                     try {
                         $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluated_by` BIGINT UNSIGNED NULL AFTER `evaluated_at`");
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                     try {
                         $pdo->exec("ALTER TABLE `projects` ADD COLUMN `evaluation_notes` TEXT NULL AFTER `evaluated_by`");
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                 }
 
                 // Performance Optimization: Ensure high-performance composite indexes exist
@@ -411,7 +413,7 @@ class Database
                         if (!$exists) {
                             $pdo->exec("ALTER TABLE `{$table}` ADD INDEX `{$indexName}` {$cols}");
                         }
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) { $schemaFailed = true; }
                 }
 
             } // end schema checks (part 2)
@@ -424,7 +426,7 @@ class Database
                 }
             } catch (\Throwable $e) {}
 
-            if (!$schemaChecked && $schemaStamp !== null) {
+            if (!$schemaChecked && !$schemaFailed && $schemaStamp !== null) {
                 // Name it after the schema as it is now, i.e. after the checks above changed it
                 $schemaStamp = self::schemaStampFile($pdo);
                 if ($schemaStamp !== null) {
@@ -435,11 +437,6 @@ class Database
             error_log("Auto schema migration notice: " . $e->getMessage());
         }
     }
-
-    /**
-     * Bump when adding a new check to ensureSchemaImported(), so every server runs it once.
-     */
-    private const SCHEMA_CHECK_VERSION = '2026-12-15';
 
     /**
      * Marker file meaning "schema checks passed for these exact tables", or null when
@@ -466,7 +463,8 @@ class Database
                  FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() ORDER BY 1"
             )->fetchAll(PDO::FETCH_COLUMN);
             $db = (string)$pdo->query("SELECT DATABASE()")->fetchColumn();
-            $signature = self::SCHEMA_CHECK_VERSION . '|' . $db . '|' . implode(',', $columns) . '|' . implode(',', $indexes);
+            // This file's own hash: adding or changing a check makes every server run the checks again
+            $signature = md5_file(__FILE__) . '|' . $db . '|' . implode(',', $columns) . '|' . implode(',', $indexes);
             return $dir . '/schema_' . md5($signature) . '.ok';
         } catch (\Throwable $e) {
             return null;
