@@ -160,6 +160,10 @@ class AttachmentController
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
+        // Release the session lock first: a slow download must not block this user's other pages
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
         readfile($path);
         exit;
     }
