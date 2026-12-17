@@ -380,7 +380,7 @@ foreach ($users as $u) {
                         <span class="text-slate-500 dark:text-slate-400">บทบาท:</span>
                         <span class="font-semibold text-slate-900 dark:text-white truncate" x-text="selectedRole ? getRoleNameById(selectedRole) : 'ทุกบทบาท'"></span>
                     </div>
-                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180 text-emerald-600 dark:text-emerald-400': openRoleFilter }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': openRoleFilter }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </button>
@@ -396,7 +396,7 @@ foreach ($users as $u) {
                      style="display: none;">
                     <div @click="selectedRole = ''; currentPage = 1; openRoleFilter = false; $nextTick(() => { if (window.lucide) lucide.createIcons(); });"
                          class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                         :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold': !selectedRole }">
+                         :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': !selectedRole }">
                         <span>-- ทุกบทบาท --</span>
                         <svg x-show="!selectedRole" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
@@ -405,7 +405,7 @@ foreach ($users as $u) {
                     <template x-for="r in rolesList" :key="r.id">
                         <div @click="selectedRole = r.id; currentPage = 1; openRoleFilter = false; $nextTick(() => { if (window.lucide) lucide.createIcons(); });"
                              class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold': String(selectedRole) === String(r.id) }">
+                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': String(selectedRole) === String(r.id) }">
                             <span x-text="r.display_name"></span>
                             <svg x-show="String(selectedRole) === String(r.id)" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
@@ -425,7 +425,7 @@ foreach ($users as $u) {
                             @click="openPerPage = !openPerPage"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-800 dark:text-slate-200 font-semibold text-xs flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer transition-all shadow-2xs">
                         <span x-text="perPage === 'all' ? 'ทั้งหมด' : perPage + ' บัญชี'"></span>
-                        <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180 text-emerald-600 dark:text-emerald-400': openPerPage }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': openPerPage }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
                     </button>
@@ -443,7 +443,7 @@ foreach ($users as $u) {
                     <template x-for="opt in [{val: 10, label: '10 บัญชี'}, {val: 20, label: '20 บัญชี'}, {val: 50, label: '50 บัญชี'}, {val: 'all', label: 'ทั้งหมด'}]" :key="opt.val">
                         <div @click="perPage = opt.val; currentPage = 1; openPerPage = false; $nextTick(() => { if (window.lucide) lucide.createIcons(); });"
                              class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold': String(perPage) === String(opt.val) }">
+                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': String(perPage) === String(opt.val) }">
                             <span x-text="opt.label"></span>
                             <svg x-show="String(perPage) === String(opt.val)" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
@@ -661,7 +661,7 @@ foreach ($users as $u) {
                             <template x-if="p !== '...'">
                                 <button type="button" 
                                         @click="setPage(p)" 
-                                        :class="currentPage === p ? 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/30 border-emerald-600' : 'bg-slate-50 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] border-slate-200 dark:border-white/10'"
+                                        :class="currentPage === p ? 'bg-emerald-600 text-white !font-bold shadow-sm shadow-emerald-600/30 border-emerald-600' : 'bg-slate-50 dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] border-slate-200 dark:border-white/10'"
                                         class="w-8 h-8 rounded-lg border text-xs flex items-center justify-center font-medium transition cursor-pointer"
                                         x-text="p">
                                 </button>
@@ -827,7 +827,7 @@ foreach ($users as $u) {
                         <button type="button" 
                                 @click="createRoleOpen = !createRoleOpen"
                                 class="w-full px-3.5 py-2 min-h-[38px] bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm flex items-center justify-between text-left focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all cursor-pointer shadow-2xs"
-                                :class="{ 'ring-2 ring-emerald-500 border-emerald-500 bg-white dark:bg-[#181c26]': createRoleOpen }">
+                                :class="{ 'ring-2 ring-emerald-500 !border-emerald-500 !bg-white dark:bg-[#181c26]': createRoleOpen }">
                             <div class="flex items-center gap-2 truncate">
                                 <template x-if="createRoleId">
                                     <span class="inline-flex items-center gap-2 font-semibold text-slate-900 dark:text-white truncate">
@@ -841,7 +841,7 @@ foreach ($users as $u) {
                                 </template>
                             </div>
                             <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-1" 
-                                 :class="{ 'rotate-180 text-emerald-600 dark:text-emerald-400': createRoleOpen }" 
+                                 :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': createRoleOpen }" 
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
@@ -1036,7 +1036,7 @@ foreach ($users as $u) {
                         <button type="button" 
                                 @click="editRoleOpen = !editRoleOpen"
                                 class="w-full px-3.5 py-2 min-h-[38px] bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm flex items-center justify-between text-left focus:ring-2 focus:ring-emerald-500 focus:outline-none transition-all cursor-pointer shadow-2xs"
-                                :class="{ 'ring-2 ring-emerald-500 border-emerald-500 bg-white dark:bg-[#181c26]': editRoleOpen }">
+                                :class="{ 'ring-2 ring-emerald-500 !border-emerald-500 !bg-white dark:bg-[#181c26]': editRoleOpen }">
                             <div class="flex items-center gap-2 truncate">
                                 <template x-if="editUser.role_id">
                                     <span class="inline-flex items-center gap-2 font-semibold text-slate-900 dark:text-white truncate">
@@ -1050,7 +1050,7 @@ foreach ($users as $u) {
                                 </template>
                             </div>
                             <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-1" 
-                                 :class="{ 'rotate-180 text-emerald-600 dark:text-emerald-400': editRoleOpen }" 
+                                 :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': editRoleOpen }" 
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>

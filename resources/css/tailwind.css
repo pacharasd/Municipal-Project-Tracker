@@ -1,0 +1,4 @@
+/* Input for the Tailwind build (npm run build:css). Output goes to public/css/*.css. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

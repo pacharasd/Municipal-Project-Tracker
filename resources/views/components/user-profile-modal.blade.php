@@ -385,7 +385,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                                        minlength="8"
                                        placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
                                        class="w-full px-3.5 py-2.5 pr-10 text-xs sm:text-sm bg-white dark:bg-[#121316] border border-slate-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-slate-900 dark:text-white transition"
-                                       :class="{ 'border-rose-400 dark:border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 text-rose-600': confirmPass && newPass !== confirmPass }">
+                                       :class="{ '!border-rose-400 dark:!border-rose-500 focus:!border-rose-500 focus:ring-rose-500/20 !text-rose-600': confirmPass && newPass !== confirmPass }">
                                 <button type="button" 
                                         @click="showConfirm = !showConfirm" 
                                         class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"

@@ -90,43 +90,11 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS (Self-Hosted) -->
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= Router::url('/js/tailwindcss.min.js') ?>"></script>
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Sarabun', 'sans-serif'],
-                        heading: ['Prompt', 'sans-serif'],
-                    },
-                    colors: {
-                        canvas: '#0b0f19',
-                        surface: '#161922',
-                        surfaceLight: '#202430',
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            300: '#6ee7b7',
-                            400: '#34d399',
-                            500: '#10b981',
-                            600: '#047857',  // WCAG 1.4.3: white text on it = 5.5:1 (was #059669 = 3.76:1)
-                            700: '#065f46',
-                            800: '#065f46',
-                            900: '#064e3b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
 
     <!-- Alpine.js & Lucide Icons (Self-Hosted Offline-First) -->
     <!-- defer: no longer blocks the first paint; icons are created on DOMContentLoaded (safeIcons) -->
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/lucide.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/alpine.min.js') ?>"></script>
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/lucide.min.js') ?>"></script>
     <style>
         body { font-family: 'Sarabun', sans-serif; }
         h1, h2, h3, h4, .font-heading { font-family: 'Prompt', sans-serif; }
@@ -137,6 +105,9 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
             background-radial: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08), transparent 70%);
         }
     </style>
+    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
+    <link rel="stylesheet" href="<?= Router::url('/css/login.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/login.css') ?: '1' ?>">
 </head>
 <body class="min-h-screen bg-[#f8fafc] dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 flex flex-col justify-between transition-colors duration-200 relative selection:bg-emerald-500 selection:text-white"
       x-data="loginPage()">
@@ -222,7 +193,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                                 :aria-checked="themeMode === 'light'"
                                 @click="setTheme('light'); open = false" 
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition" 
-                                :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'light' }">
+                                :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'light' }">
                             <div class="flex items-center gap-2.5">
                                 <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
                                 <span>สว่าง (Light)</span>
@@ -236,7 +207,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                                 :aria-checked="themeMode === 'dark'"
                                 @click="setTheme('dark'); open = false" 
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition" 
-                                :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'dark' }">
+                                :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'dark' }">
                             <div class="flex items-center gap-2.5">
                                 <i data-lucide="moon" class="w-4 h-4 text-emerald-400"></i>
                                 <span>มืด (Dark)</span>
@@ -250,7 +221,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                                 :aria-checked="themeMode === 'system'"
                                 @click="setTheme('system'); open = false" 
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition" 
-                                :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'system' }">
+                                :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'system' }">
                             <div class="flex items-center gap-2.5">
                                 <i data-lucide="monitor" class="w-4 h-4 text-slate-400"></i>
                                 <span>ตามระบบ (System)</span>

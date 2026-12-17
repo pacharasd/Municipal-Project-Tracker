@@ -753,7 +753,7 @@ window.projectShowPage = function projectShowPage() {
                                 <button type="button" 
                                         @click="setSubPage(p)"
                                         :disabled="p === '...'"
-                                        :class="p === subPage ? 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/30 border border-emerald-600' : (p === '...' ? 'text-slate-400 cursor-default' : 'bg-white dark:bg-[#181a20] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5')"
+                                        :class="p === subPage ? 'bg-emerald-600 text-white !font-bold shadow-sm shadow-emerald-600/30 border border-emerald-600' : (p === '...' ? 'text-slate-400 cursor-default' : 'bg-white dark:bg-[#181a20] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5')"
                                         class="min-w-[32px] h-8 px-2 rounded-lg text-xs font-mono font-semibold transition cursor-pointer flex items-center justify-center"
                                         x-text="p">
                                 </button>
@@ -934,7 +934,7 @@ window.projectShowPage = function projectShowPage() {
                                 <input type="number" step="0.01" min="0" 
                                        max="<?= (float)$remainingParentBudget ?>"
                                        name="budget" x-model="subBudget" required placeholder="0.00" 
-                                       :class="{ 'border-rose-400 dark:border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 text-rose-600': parseFloat(subBudget || 0) > maxBudget }"
+                                       :class="{ '!border-rose-400 dark:!border-rose-500 focus:!border-rose-500 focus:ring-rose-500/20 !text-rose-600': parseFloat(subBudget || 0) > maxBudget }"
                                        class="w-full h-10 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#1f222e] text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                             </div>
                             <div class="h-4 mt-1 flex items-center overflow-hidden">
@@ -1072,7 +1072,7 @@ window.projectShowPage = function projectShowPage() {
                                               :class="statuses[status]?.badge || 'bg-slate-100 text-slate-700'"
                                               x-text="statuses[status]?.label || 'เลือกสถานะ'"></span>
                                     </div>
-                                    <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-1.5" :class="{ 'rotate-180 text-emerald-600 dark:text-emerald-400': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-1.5" :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
                                 </button>
@@ -1160,7 +1160,7 @@ window.projectShowPage = function projectShowPage() {
                                     <?php foreach ($categories as $cat): ?>
                                         <div @click="select('<?= $cat['id'] ?>', '<?= htmlspecialchars(addslashes($cat['name'])) ?>')" 
                                              class="px-3 py-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer flex items-center justify-between transition-colors border-b border-slate-100 dark:border-white/5 last:border-0"
-                                             :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold': val == '<?= $cat['id'] ?>' }">
+                                             :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': val == '<?= $cat['id'] ?>' }">
                                             <span class="leading-relaxed"><?= htmlspecialchars($cat['name']) ?></span>
                                             <svg x-show="val == '<?= $cat['id'] ?>'" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
@@ -1360,35 +1360,35 @@ window.projectShowPage = function projectShowPage() {
                                         @click="evalScore = 95" 
                                         style="outline: none !important;"
                                         class="eval-no-outline px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 select-none" 
-                                        :class="evalScore == 95 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+                                        :class="evalScore == 95 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs !font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                                     95 (A+)
                                 </button>
                                 <button type="button" 
                                         @click="evalScore = 85" 
                                         style="outline: none !important;"
                                         class="eval-no-outline px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 select-none" 
-                                        :class="evalScore == 85 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+                                        :class="evalScore == 85 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs !font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                                     85 (A)
                                 </button>
                                 <button type="button" 
                                         @click="evalScore = 75" 
                                         style="outline: none !important;"
                                         class="eval-no-outline px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 select-none" 
-                                        :class="evalScore == 75 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+                                        :class="evalScore == 75 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs !font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                                     75 (B)
                                 </button>
                                 <button type="button" 
                                         @click="evalScore = 65" 
                                         style="outline: none !important;"
                                         class="eval-no-outline px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 select-none" 
-                                        :class="evalScore == 65 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+                                        :class="evalScore == 65 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs !font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                                     65 (C)
                                 </button>
                                 <button type="button" 
                                         @click="evalScore = 55" 
                                         style="outline: none !important;"
                                         class="eval-no-outline px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 select-none" 
-                                        :class="evalScore == 55 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
+                                        :class="evalScore == 55 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs !font-bold' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'">
                                     55 (D)
                                 </button>
                             </div>

@@ -334,7 +334,7 @@ $title = 'ประวัติการใช้งานและการต�
                                 <template x-if="p !== '...'">
                                     <button type="button" 
                                             @click="setPage(p)" 
-                                            :class="currentPage === p ? 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/30 border-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'"
+                                            :class="currentPage === p ? 'bg-emerald-600 text-white !font-bold shadow-sm shadow-emerald-600/30 border-emerald-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'"
                                             class="w-8 h-8 rounded-lg border text-xs flex items-center justify-center font-medium transition cursor-pointer"
                                             x-text="p">
                                     </button>

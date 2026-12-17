@@ -96,62 +96,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS (STRICTLY NO Bootstrap) - Self-Hosted Offline-First & SRI-Free -->
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= \App\Core\Router::url('/js/tailwindcss.min.js') ?>"></script>
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Sarabun', 'sans-serif'],
-                        heading: ['Prompt', 'sans-serif'],
-                    },
-                    colors: {
-                        // Deep obsidian canvas & elevated dark cards
-                        canvas: '#0f1014',
-                        surface: '#181a20',
-                        surfaceLight: '#22252e',
-                        borderDark: 'rgba(255, 255, 255, 0.08)',
-                        
-                        // Neon Accents from Reference Image
-                        neon: {
-                            green: '#10b981',   // Electric Emerald
-                            mint: '#0df5c4',    // Cyber Mint
-                            yellow: '#ffd166',  // Sunshine Yellow
-                            pink: '#f472b6',    // Neon Pink
-                            purple: '#c084fc',  // Pastel Purple
-                            cyan: '#38bdf8',    // Cyan Sky
-                            orange: '#fb923c',  // Sunset Orange
-                        },
-                        // Overriding emerald and teal with vibrant neon green
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            200: '#a7f3d0',
-                            300: '#6ee7b7',
-                            400: '#34d399',
-                            500: '#10b981',  // Main vibrant neon green
-                            600: '#047857',  // WCAG 1.4.3: white text on it = 5.5:1 (was #059669 = 3.76:1)
-                            700: '#065f46',  // keeps hover darker than 600
-                            800: '#065f46',
-                            900: '#064e3b',
-                        },
-                        teal: {
-                            400: '#0df5c4',
-                            500: '#10b981',
-                            600: '#059669',
-                        }
-                    },
-                    boxShadow: {
-                        'neon-green': '0 0 20px rgba(16, 185, 129, 0.35)',
-                        'neon-yellow': '0 0 20px rgba(255, 209, 102, 0.35)',
-                        'dark-card': '0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 4px 10px -3px rgba(0, 0, 0, 0.3)',
-                    }
-                }
-            }
-        }
-    </script>
     
     <!-- Global DOM-based Thai Datepicker Component (Available before Alpine initializes) -->
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
@@ -666,6 +610,8 @@
     <!-- Alpine.js, Lucide Icons & Chart.js (Local Offline-First with CDN fallback) -->
     <!-- defer: these no longer block the first paint. Deferred scripts run in order before
          DOMContentLoaded, which is when the dashboard charts and the icons are created. -->
+    <!-- Alpine first: it does not need chart.js or lucide, so it no longer waits for their (larger) downloads -->
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/alpine.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/chart.umd.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/lucide.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
@@ -688,7 +634,6 @@
             }
         });
     </script>
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/alpine.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             function registerCoreAlpineComponents() {
@@ -1281,6 +1226,9 @@
             }
         }
     </style>
+    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/app.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/app.css') ?: '1' ?>">
 </head>
 <body class="h-full antialiased font-sans text-slate-800 dark:text-slate-100 bg-[#f8fafc] dark:bg-[#0f1014] flex flex-col transition-colors duration-150 w-full max-w-full overflow-x-hidden" 
       :class="{ 'overflow-hidden': sidebarOpen }" 
@@ -1449,7 +1397,7 @@
                                     :aria-checked="mode === 'light'"
                                     @click="setAppTheme('light'); close()" 
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"
-                                    :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20': mode === 'light' }">
+                                    :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': mode === 'light' }">
                                 <div class="flex items-center gap-2.5">
                                     <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
                                     <span>สว่าง (Light)</span>
@@ -1463,7 +1411,7 @@
                                     :aria-checked="mode === 'dark'"
                                     @click="setAppTheme('dark'); close()" 
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"
-                                    :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20': mode === 'dark' }">
+                                    :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': mode === 'dark' }">
                                 <div class="flex items-center gap-2.5">
                                     <i data-lucide="moon" class="w-4 h-4 text-emerald-400"></i>
                                     <span>มืด (Dark)</span>
@@ -1477,7 +1425,7 @@
                                     :aria-checked="mode === 'system'"
                                     @click="setAppTheme('system'); close()" 
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"
-                                    :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20': mode === 'system' }">
+                                    :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': mode === 'system' }">
                                 <div class="flex items-center gap-2.5">
                                     <i data-lucide="monitor" class="w-4 h-4 text-slate-400"></i>
                                     <span>ตามระบบ (System)</span>
@@ -1518,7 +1466,7 @@
                             @click.stop="toggleMenu()" 
                             id="user-profile-menu-btn"
                             class="flex items-center gap-2 p-1 sm:py-1 sm:pl-1.5 sm:pr-2.5 rounded-2xl bg-slate-100 dark:bg-[#181a20] hover:bg-slate-200/80 dark:hover:bg-white/5 border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 transition-all duration-150 cursor-pointer shadow-xs group"
-                            :class="{ 'ring-2 ring-purple-500/25 border-purple-500/50 bg-purple-50/60 dark:bg-purple-500/10': userMenuOpen }"
+                            :class="{ 'ring-2 ring-purple-500/25 !border-purple-500/50 !bg-purple-50/60 dark:!bg-purple-500/10': userMenuOpen }"
                             title="ข้อมูลผู้ใช้งานและเมนูบัญชี">
                         
                         <!-- Refined Circular Avatar with Online Indicator -->

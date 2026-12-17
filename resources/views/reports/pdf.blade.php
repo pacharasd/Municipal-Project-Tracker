@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= \App\Core\Router::url('/js/tailwindcss.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= \App\Core\Router::url('/js/lucide.min.js') ?>"></script>
 
     <style>
@@ -53,6 +52,9 @@
             }
         }
     </style>
+    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/print.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/print.css') ?: '1' ?>">
 </head>
 <body class="p-4 sm:p-8">
 

@@ -714,7 +714,7 @@ $selectedStatusValue = match($status ?? '') {
                                     <button type="button" 
                                             @click="setPage(p)"
                                             :class="currentPage === p 
-                                                ? 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/30 border border-emerald-600' 
+                                                ? 'bg-emerald-600 text-white !font-bold shadow-sm shadow-emerald-600/30 border border-emerald-600' 
                                                 : 'bg-white dark:bg-[#181a20] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-slate-200 dark:border-white/10'"
                                             class="w-8 h-8 rounded-lg text-xs font-mono flex items-center justify-center font-medium transition cursor-pointer"
                                             x-text="p">

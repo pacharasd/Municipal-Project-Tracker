@@ -450,7 +450,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                  style="display: none;">
                 <div @click="setFiscalYearFilter(''); openFy = false"
                      class="px-3 py-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between"
-                     :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold': !fiscalYearFilter }">
+                     :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': !fiscalYearFilter }">
                     <span>-- ทุกปีงบประมาณ --</span>
                     <svg x-show="!fiscalYearFilter" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
@@ -459,7 +459,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                 <template x-for="fy in fiscalYearOptions" :key="fy.id">
                     <div @click="setFiscalYearFilter(fy.id); openFy = false"
                          class="px-3 py-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                         :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold': String(fiscalYearFilter) === String(fy.id) }">
+                         :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': String(fiscalYearFilter) === String(fy.id) }">
                         <span x-text="'ปี ' + fy.year + (fy.is_active ? ' (ปัจจุบัน)' : '')"></span>
                         <svg x-show="String(fiscalYearFilter) === String(fy.id)" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
@@ -550,19 +550,19 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                          x-transition:leave-end="transform opacity-0 scale-95"
                          class="absolute left-0 z-40 mt-1 w-36 bg-white dark:bg-[#1f222e] rounded-xl shadow-xl border border-slate-200 dark:border-white/10 py-1 overflow-hidden" 
                          style="display: none;">
-                        <div @click="setPerPage(5); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 5 }">
+                        <div @click="setPerPage(5); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 5 }">
                             <span>5 โครงการ / หน้า</span>
                             <svg x-show="perPage == 5" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <div @click="setPerPage(10); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 10 }">
+                        <div @click="setPerPage(10); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 10 }">
                             <span>10 โครงการ / หน้า</span>
                             <svg x-show="perPage == 10" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <div @click="setPerPage(20); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 20 }">
+                        <div @click="setPerPage(20); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 20 }">
                             <span>20 โครงการ / หน้า</span>
                             <svg x-show="perPage == 20" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <div @click="setPerPage('all'); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage === 'all' }">
+                        <div @click="setPerPage('all'); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage === 'all' }">
                             <span>แสดงทั้งหมด</span>
                             <svg x-show="perPage === 'all'" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
@@ -882,7 +882,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                             <template x-if="p !== '...'">
                                 <button type="button" 
                                         @click="setPage(p)" 
-                                        :class="currentPage === p ? 'bg-emerald-600 text-white font-bold shadow-sm shadow-emerald-600/30 border-emerald-600' : 'bg-white dark:bg-[#12141a] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border-slate-200 dark:border-white/10'"
+                                        :class="currentPage === p ? 'bg-emerald-600 text-white !font-bold shadow-sm shadow-emerald-600/30 border-emerald-600' : 'bg-white dark:bg-[#12141a] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border-slate-200 dark:border-white/10'"
                                         class="w-8 h-8 rounded-lg border text-xs flex items-center justify-center font-medium transition cursor-pointer"
                                         x-text="p">
                                 </button>
@@ -1031,7 +1031,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                                     <?php foreach ($fiscalYears as $fy): ?>
                                         <div @click="select('<?= $fy['id'] ?>', 'ปี <?= $fy['year'] ?>')" 
                                              class="px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer flex items-center justify-between transition-colors"
-                                             :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold': val == '<?= $fy['id'] ?>' }">
+                                             :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': val == '<?= $fy['id'] ?>' }">
                                             <span>ปี <?= $fy['year'] ?> <?= !empty($fy['is_active']) ? '<span class="text-xs text-emerald-600 dark:text-emerald-400 font-normal ml-1">(ปัจจุบัน)</span>' : '' ?></span>
                                             <svg x-show="val == '<?= $fy['id'] ?>'" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
@@ -1082,7 +1082,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                                     <?php foreach ($categories as $cat): ?>
                                         <div @click="select('<?= $cat['id'] ?>', '<?= htmlspecialchars(addslashes($cat['name'])) ?>')" 
                                              class="px-3 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer flex items-center justify-between transition-colors"
-                                             :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold': val == '<?= $cat['id'] ?>' }">
+                                             :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': val == '<?= $cat['id'] ?>' }">
                                             <span><?= htmlspecialchars($cat['name']) ?></span>
                                             <svg x-show="val == '<?= $cat['id'] ?>'" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>

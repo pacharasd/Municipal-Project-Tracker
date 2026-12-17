@@ -1,0 +1,14 @@
+{
+  "name": "municipal-project-tracker",
+  "private": true,
+  "description": "Build tooling only: compiles Tailwind CSS into public/css (the app itself is PHP).",
+  "scripts": {
+    "build:css": "npm run build:css:app && npm run build:css:login && npm run build:css:print",
+    "build:css:app": "tailwindcss -c tailwind.config.js -i resources/css/tailwind.css -o public/css/app.css --minify",
+    "build:css:login": "tailwindcss -c tailwind.login.config.js -i resources/css/tailwind.css -o public/css/login.css --minify",
+    "build:css:print": "tailwindcss -c tailwind.print.config.js -i resources/css/tailwind.css -o public/css/print.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

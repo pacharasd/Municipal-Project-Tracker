@@ -37,3 +37,6 @@ public/uploads/*
 !public/uploads/.htaccess
 
 storage/cache/*
+
+# Node build tooling (Tailwind CSS); built output public/css/*.css IS committed
+node_modules/
