@@ -21,6 +21,11 @@ window.projectShowPage = function projectShowPage() {
         createSubModal: false,
         editModal: false,
         evalModal: false,
+        descExpanded: false,
+        toggleDesc() {
+            this.descExpanded = !this.descExpanded;
+            this.$nextTick(() => { if (window.safeCreateIcons) window.safeCreateIcons(this.$el); });
+        },
         evalScore: <?= $project['evaluation_score'] !== null ? json_encode((float)$project['evaluation_score']) : json_encode(round((float)$project['progress'], 2)) ?>,
         evalNotes: <?= json_encode($project['evaluation_notes'] ?? '') ?>,
 
@@ -363,20 +368,63 @@ window.projectShowPage = function projectShowPage() {
             <?= htmlspecialchars($project['name']) ?>
         </h1>
 
-        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-4xl leading-relaxed">
-            <?= nl2br(htmlspecialchars($project['description'] ?? 'ไม่มีคำอธิบายเพิ่มเติม')) ?>
-        </p>
+        <?php
+            $rawDesc = trim((string)($project['description'] ?? ''));
+            $normalizedDesc = preg_replace("/\r\n|\r/", "\n", $rawDesc);
+            $descParagraphs = $normalizedDesc !== ''
+                ? array_values(array_filter(array_map('trim', preg_split("/\n+/", $normalizedDesc)), static fn($p) => $p !== ''))
+                : [];
+            $isLongDesc = mb_strlen($normalizedDesc, 'UTF-8') > 360 || count($descParagraphs) > 2;
+        ?>
+        <?php if (!empty($descParagraphs)): ?>
+            <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-[#12141a]/60 border border-slate-200/80 dark:border-white/[0.06] text-slate-800 dark:text-slate-200 w-full">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-xl bg-sky-100 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 font-heading">คำอธิบายโครงการ / หลักการและเหตุผล</span>
+                    </div>
+                    <?php if ($isLongDesc): ?>
+                        <button type="button"
+                                @click="toggleDesc()"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 border border-sky-200/70 dark:border-sky-500/20 transition cursor-pointer shrink-0">
+                            <span x-text="descExpanded ? 'ย่อข้อความ' : 'อ่านเพิ่มเติม'"></span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" :class="{ 'rotate-180': descExpanded }"></i>
+                        </button>
+                    <?php endif; ?>
+                </div>
+                <div class="pl-0 sm:pl-9 space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-7 sm:leading-8 break-words transition-all"
+                     <?php if ($isLongDesc): ?>:class="descExpanded ? '' : 'line-clamp-4'"<?php endif; ?>>
+                    <?php foreach ($descParagraphs as $para): ?>
+                        <p class="indent-6 sm:indent-8 text-justify"><?= htmlspecialchars($para) ?></p>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php else: ?>
+            <p class="text-xs sm:text-sm text-slate-400 dark:text-slate-500 italic mt-2">
+                ไม่มีคำอธิบายเพิ่มเติม
+            </p>
+        <?php endif; ?>
 
         <?php if (!empty($project['objective'])): ?>
-            <div class="mt-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-[#12141a]/60 border border-slate-200/80 dark:border-white/[0.06] text-slate-800 dark:text-slate-200 w-full">
-                <div class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 mb-1.5">
+            <?php
+                $rawObj = trim((string)($project['objective'] ?? ''));
+                $cleanObj = preg_replace("/\r\n|\r/", "\n", $rawObj);
+                $cleanObj = preg_replace('/^(\d+[\.\)])\s*\n+\s*/m', '$1 ', $cleanObj);
+                $objLines = array_values(array_filter(array_map('trim', preg_split("/\n+/", $cleanObj)), static fn($l) => $l !== ''));
+            ?>
+            <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-[#12141a]/60 border border-slate-200/80 dark:border-white/[0.06] text-slate-800 dark:text-slate-200 w-full">
+                <div class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2 mb-2.5">
                     <div class="w-7 h-7 rounded-xl bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                         <i data-lucide="target" class="w-4 h-4"></i>
                     </div>
-                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200 font-heading">วัตถุประสงค์โครงการ</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 font-heading">วัตถุประสงค์โครงการ</span>
                 </div>
-                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-9">
-                    <?= nl2br(htmlspecialchars($project['objective'] ?? '')) ?>
+                <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-7 pl-0 sm:pl-9 space-y-1.5">
+                    <?php foreach ($objLines as $line): ?>
+                        <p class="break-words"><?= htmlspecialchars($line) ?></p>
+                    <?php endforeach; ?>
                 </div>
             </div>
         <?php endif; ?>
