@@ -510,11 +510,8 @@ class Database
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>เริ่มต้นติดตั้งฐานข้อมูล - ระบบติดตามและบริหารโครงการเทศบาล</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/app.css') ?>"><!-- prebuilt Tailwind + self-hosted fonts (no CDN) -->
+    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         body { font-family: 'Sarabun', sans-serif; }
     </style>
 </head>
@@ -668,11 +665,8 @@ class Database
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ตั้งค่าฐานข้อมูล - ระบบติดตามและบริหารโครงการเทศบาล</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/app.css') ?>"><!-- prebuilt Tailwind + self-hosted fonts (no CDN) -->
+    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         body { font-family: 'Sarabun', sans-serif; }
     </style>
 </head>

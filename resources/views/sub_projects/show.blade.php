@@ -219,27 +219,29 @@ window.subProjectShowPage = function subProjectShowPage() {
         }
     };
 }
+// Alpine CSP build: x-data="subProjectShowPage()" needs a registered component
+;(function () { function register() { Alpine.data('subProjectShowPage', window.subProjectShowPage); } if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); } })();
 </script>
 
 <div class="space-y-6" x-data="subProjectShowPage()">
-    <!-- Breadcrumb & Back Navigation -->
+    <?php /* Breadcrumb & Back Navigation */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <a href="<?= \App\Core\Router::url("/projects/{$project['parent_id']}") ?>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> ย้อนกลับไป: <?= htmlspecialchars($project['parent_name'] ?? 'โครงการหลัก') ?>
         </a>
         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
             <?php if (\App\Core\Auth::canManageProjects()): ?>
-                <!-- Upload photos/docs button -->
+                <?php /* Upload photos/docs button */ ?>
                 <button type="button" @click="uploadModal = true" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm">
                     <i data-lucide="paperclip" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0"></i> <span class="truncate">แนบเอกสาร/รูปภาพ</span>
                 </button>
 
-                <!-- Edit Subproject button -->
+                <?php /* Edit Subproject button */ ?>
                 <button type="button" @click="editSubModal = true" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/60 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors shadow-sm">
                     <i data-lucide="edit-3" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">แก้ไขโครงการ</span>
                 </button>
 
-                <!-- Delete Subproject button -->
+                <?php /* Delete Subproject button */ ?>
                 <form action="<?= \App\Core\Router::url("/sub-projects/{$project['id']}/delete") ?>" method="POST" class="w-full sm:w-auto"
                       data-confirm="ยืนยันการลบโครงการย่อย <?= htmlspecialchars($project['name'] ?? '', ENT_QUOTES, 'UTF-8') ?> ? กิจกรรมและการเบิกจ่ายทั้งหมดจะถูกลบด้วย">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
@@ -263,7 +265,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     </div>
 
-    <!-- Red Problem Alert if project has issue -->
+    <?php /* Red Problem Alert if project has issue */ ?>
     <?php if ($project['status'] === 'has_problem'): ?>
         <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-300 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 shadow-sm flex items-start gap-4">
             <div class="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex-shrink-0">
@@ -291,7 +293,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     <?php endif; ?>
 
-    <!-- Sub-project Title & Main Card -->
+    <?php /* Sub-project Title & Main Card */ ?>
     <div class="bg-white dark:bg-[#181a20] p-4 sm:p-8 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -326,7 +328,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             };
             ?>
 
-            <!-- Status Indicator (100% Activity-Driven) -->
+            <?php /* Status Indicator (100% Activity-Driven) */ ?>
             <div class="shrink-0">
                 <span class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 text-xs font-bold rounded-full border shadow-2xs <?= $stClass ?>"
                       title="สถานะโครงการคำนวณอัตโนมัติตามกิจกรรมย่อย">
@@ -341,7 +343,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             <?= htmlspecialchars($project['name'] ?? 'ไม่มีชื่อโครงการย่อย') ?>
         </h1>
 
-        <!-- Back to parent project link -->
+        <?php /* Back to parent project link */ ?>
         <?php if (!empty($project['parent_id'])): ?>
             <div class="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                 <span>โครงการหลัก:</span>
@@ -351,7 +353,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             </div>
         <?php endif; ?>
 
-        <!-- Progress & Automatic Status Indicator (No manual buttons) -->
+        <?php /* Progress & Automatic Status Indicator (No manual buttons) */ ?>
         <div class="mt-6 pt-6 border-t border-slate-100 dark:border-white/[0.08]">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -381,7 +383,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                 </div>
             </div>
 
-            <!-- Big Progress Bar -->
+            <?php /* Big Progress Bar */ ?>
             <?php $pTier = \App\Services\ProgressService::getProgressTier((float)$project['progress'], $project['status'] ?? null); ?>
             <div class="w-full bg-slate-200/80 dark:bg-white/[0.08] rounded-full h-3.5 mt-4 overflow-hidden shadow-inner p-0.5">
                 <div class="h-2.5 rounded-full transition-all duration-700 flex items-center justify-end pr-2 text-[10px] font-bold text-white bg-gradient-to-r <?= $pTier['gradient'] ?>" style="width: <?= min(100, (float)$project['progress']) ?>%">
@@ -404,7 +406,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             $targetQty = (int)($project['target_quantity'] ?? 0);
             $participantRatioPct = $targetQty > 0 ? round(($totalActualParticipants / $targetQty) * 100, 1) : 0;
         ?>
-        <!-- 4 Grid Project Info (2x2 on mobile, 4 columns on lg) -->
+        <?php /* 4 Grid Project Info (2x2 on mobile, 4 columns on lg) */ ?>
         <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-6 pt-6 border-t border-slate-100 dark:border-white/[0.08] text-xs sm:text-sm">
             <div class="p-3 sm:p-0 rounded-xl sm:rounded-none bg-slate-50/70 dark:bg-white/[0.02] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/60 dark:border-white/[0.06] sm:border-0 flex flex-col justify-between">
                 <div>
@@ -458,7 +460,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             </div>
         </div>
 
-        <!-- วัตถุประสงค์ & รายละเอียดโครงการ -->
+        <?php /* วัตถุประสงค์ & รายละเอียดโครงการ */ ?>
         <div class="mt-6 pt-6 border-t border-slate-100 space-y-3">
             <div class="p-4 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-100 dark:border-indigo-800/30">
                 <div class="text-xs font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-2 mb-1.5">
@@ -502,9 +504,9 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     </div>
 
-    <!-- Activities & Budget Two Columns -->
+    <?php /* Activities & Budget Two Columns */ ?>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Activities Column -->
+        <?php /* Activities Column */ ?>
         <?php 
             $plannedActs = max(1, (int)($project['planned_activity_count'] ?? 1));
             $currentActsCount = count($project['activities'] ?? []);
@@ -536,7 +538,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                             <input type="text" x-model="actSearch" @input="actPage = 1" placeholder="ค้นหากิจกรรมย่อย..." 
                                    class="w-full pl-7 pr-6 py-1.5 sm:py-1 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#12141a] text-slate-900 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <button type="button" x-show="actSearch" @click="actSearch = ''; actPage = 1;" class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
+                            <button type="button" x-show="actSearch" @click="$do(actSearch = '', actPage = 1)" class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                                 <i data-lucide="x" class="w-3 h-3"></i>
                             </button>
                         </div>
@@ -545,7 +547,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                     <?php if (\App\Core\Auth::canManageProjects()): ?>
                         <?php if ($isActivityLimitReached): ?>
                             <button type="button" 
-                                    @click="window.notify.warning('มีกิจกรรมย่อยครบตามจำนวนครั้งที่วางแผนไว้แล้ว (<?= $currentActsCount ?>/<?= $plannedActs ?> ครั้ง) หากต้องการเพิ่มกิจกรรม กรุณาแก้ไขจำนวนครั้งที่วางแผนไว้ในข้อมูลโครงการ')"
+                                    @click="$notify.warning('มีกิจกรรมย่อยครบตามจำนวนครั้งที่วางแผนไว้แล้ว (<?= $currentActsCount ?>/<?= $plannedActs ?> ครั้ง) หากต้องการเพิ่มกิจกรรม กรุณาแก้ไขจำนวนครั้งที่วางแผนไว้ในข้อมูลโครงการ')"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl transition-all shadow-2xs shrink-0 whitespace-nowrap cursor-not-allowed"
                                     title="ครบตามจำนวนครั้งที่วางแผนแล้ว (<?= $currentActsCount ?>/<?= $plannedActs ?> ครั้ง)">
                                 <i data-lucide="lock" class="w-3.5 h-3.5 opacity-70"></i>
@@ -584,7 +586,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate max-w-sm sm:max-w-md"><?= htmlspecialchars($act['name'] ?? '') ?></h4>
 
-                                    <!-- Activity Status: Interactive Dropdown for Managers, Badge for Viewers -->
+                                    <?php /* Activity Status: Interactive Dropdown for Managers, Badge for Viewers */ ?>
                                     <?php if (\App\Core\Auth::canManageProjects()): ?>
                                         <div class="relative" x-data="{ openStatusMenu: false }" @click.outside="openStatusMenu = false">
                                             <button type="button" 
@@ -598,7 +600,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                                                 </svg>
                                             </button>
 
-                                            <!-- Themed Status Selector Dropdown (5 สถานะตรงกัน 100%) -->
+                                            <?php /* Themed Status Selector Dropdown (5 สถานะตรงกัน 100%) */ ?>
                                             <div x-show="openStatusMenu" 
                                                  x-cloak
                                                  x-transition:enter="transition ease-out duration-150"
@@ -720,13 +722,13 @@ window.subProjectShowPage = function subProjectShowPage() {
                         </div>
                     <?php endforeach; ?>
 
-                    <!-- Empty state when search returns 0 -->
+                    <?php /* Empty state when search returns 0 */ ?>
                     <div x-show="filteredActivities.length === 0" style="display: none;" class="p-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-[#12141a] rounded-xl border border-slate-200 dark:border-white/[0.08]">
                         ไม่พบกิจกรรมย่อยที่ค้นหา
                     </div>
                 </div>
 
-                <!-- Activities Pagination Footer -->
+                <?php /* Activities Pagination Footer */ ?>
                 <div x-show="filteredActivities.length > 0" class="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                     <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                         <span>แสดง <strong class="text-slate-800 dark:text-white" x-text="actStartIndex"></strong>-<strong class="text-slate-800 dark:text-white" x-text="actEndIndex"></strong> จาก <strong class="text-emerald-600 dark:text-emerald-400" x-text="filteredActivities.length"></strong></span>
@@ -741,7 +743,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                                 </svg>
                             </button>
 
-                            <!-- Themed Dropdown Flyout (Pops Up) -->
+                            <?php /* Themed Dropdown Flyout (Pops Up) */ ?>
                             <div x-show="openActPerPage" 
                                  x-cloak
                                  x-transition:enter="transition ease-out duration-100"
@@ -753,7 +755,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                                  class="absolute left-2 bottom-full mb-1 w-28 bg-white dark:bg-[#181a20] rounded-xl shadow-xl border border-slate-200 dark:border-white/10 p-1 z-50 text-xs text-left">
                                 <template x-for="opt in [5, 10, 'all']" :key="opt">
                                     <button type="button" 
-                                            @click="setActPerPage(opt); openActPerPage = false" 
+                                            @click="$do(setActPerPage(opt), openActPerPage = false)" 
                                             class="w-full text-left px-2 py-1 rounded-lg text-xs flex items-center justify-between transition cursor-pointer"
                                             :class="actPerPage == opt 
                                                 ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold' 
@@ -768,7 +770,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                         </div>
                     </div>
 
-                    <!-- Pagination buttons -->
+                    <?php /* Pagination buttons */ ?>
                     <template x-if="actTotalPages > 1 && actPerPage !== 'all'">
                         <div class="flex items-center gap-1">
                             <button type="button" @click="prevActPage()" :disabled="actPage === 1"
@@ -796,7 +798,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             <?php endif; ?>
         </div>
 
-        <!-- Budget Column -->
+        <?php /* Budget Column */ ?>
         <div class="bg-white dark:bg-[#181a20] p-4 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0 flex-1">
@@ -815,7 +817,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                             <input type="text" x-model="disbSearch" @input="disbPage = 1" placeholder="ค้นหารายการ..." 
                                    class="w-full pl-7 pr-6 py-1.5 sm:py-1 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#12141a] text-slate-900 dark:text-white focus:ring-1 focus:ring-purple-500 focus:outline-none">
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <button type="button" x-show="disbSearch" @click="disbSearch = ''; disbPage = 1;" class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
+                            <button type="button" x-show="disbSearch" @click="$do(disbSearch = '', disbPage = 1)" class="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                                 <i data-lucide="x" class="w-3 h-3"></i>
                             </button>
                         </div>
@@ -830,7 +832,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                 </div>
             </div>
 
-            <!-- Budget bar -->
+            <?php /* Budget bar */ ?>
             <?php 
             $pctDisb = $project['budget'] > 0 ? round(($project['disbursed_amount'] / $project['budget']) * 100, 1) : 0;
             ?>
@@ -844,7 +846,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                 </div>
             </div>
 
-            <!-- Disbursement history list -->
+            <?php /* Disbursement history list */ ?>
             <?php if (empty($project['disbursements'])): ?>
                 <div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">
                     ยังไม่มีประวัติการเบิกจ่ายในโครงการนี้
@@ -881,13 +883,13 @@ window.subProjectShowPage = function subProjectShowPage() {
                         </div>
                     <?php endforeach; ?>
 
-                    <!-- Empty state when search returns 0 -->
+                    <?php /* Empty state when search returns 0 */ ?>
                     <div x-show="filteredDisbursements.length === 0" style="display: none;" class="p-6 text-center text-xs text-slate-400 bg-slate-50 dark:bg-[#12141a] rounded-xl border border-slate-200 dark:border-white/[0.08]">
                         ไม่พบรายการเบิกจ่ายที่ค้นหา
                     </div>
                 </div>
 
-                <!-- Disbursements Pagination Footer -->
+                <?php /* Disbursements Pagination Footer */ ?>
                 <div x-show="filteredDisbursements.length > 0" class="pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                     <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                         <span>แสดง <strong class="text-slate-800 dark:text-white" x-text="disbStartIndex"></strong>-<strong class="text-slate-800 dark:text-white" x-text="disbEndIndex"></strong> จาก <strong class="text-emerald-600 dark:text-emerald-400" x-text="filteredDisbursements.length"></strong></span>
@@ -902,7 +904,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                                 </svg>
                             </button>
 
-                            <!-- Themed Dropdown Flyout (Pops Up) -->
+                            <?php /* Themed Dropdown Flyout (Pops Up) */ ?>
                             <div x-show="openDisbPerPage" 
                                  x-cloak
                                  x-transition:enter="transition ease-out duration-100"
@@ -914,7 +916,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                                  class="absolute left-2 bottom-full mb-1 w-28 bg-white dark:bg-[#181a20] rounded-xl shadow-xl border border-slate-200 dark:border-white/10 p-1 z-50 text-xs text-left">
                                 <template x-for="opt in [5, 10, 'all']" :key="opt">
                                     <button type="button" 
-                                            @click="setDisbPerPage(opt); openDisbPerPage = false" 
+                                            @click="$do(setDisbPerPage(opt), openDisbPerPage = false)" 
                                             class="w-full text-left px-2 py-1 rounded-lg text-xs flex items-center justify-between transition cursor-pointer"
                                             :class="disbPerPage == opt 
                                                 ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold' 
@@ -929,7 +931,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                         </div>
                     </div>
 
-                    <!-- Pagination buttons -->
+                    <?php /* Pagination buttons */ ?>
                     <template x-if="disbTotalPages > 1 && disbPerPage !== 'all'">
                         <div class="flex items-center gap-1">
                             <button type="button" @click="prevDisbPage()" :disabled="disbPage === 1"
@@ -958,7 +960,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     </div>
 
-    <!-- Attachments & Media Gallery Section -->
+    <?php /* Attachments & Media Gallery Section */ ?>
     <div class="bg-white dark:bg-[#181a20] p-4 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
         <div class="flex items-center justify-between">
             <div>
@@ -1022,7 +1024,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         <?php endif; ?>
     </div>
 
-    <!-- Modal: Report Problem -->
+    <?php /* Modal: Report Problem */ ?>
     <template x-teleport="body">
         <div x-show="problemModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="problemModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
             <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden modal-box-smooth transform-gpu">
@@ -1065,7 +1067,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     </template>
 
-    <!-- Modal: Resolve Problem -->
+    <?php /* Modal: Resolve Problem */ ?>
     <template x-teleport="body">
         <div x-show="resolveModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="resolveModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
             <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden modal-box-smooth transform-gpu">
@@ -1087,7 +1089,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                 <form action="<?= \App\Core\Router::url("/sub-projects/{$project['id']}/resolve-problem") ?>" method="POST" class="p-6 space-y-4">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
-                    <!-- Notice banner -->
+                    <?php /* Notice banner */ ?>
                     <div class="p-3.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded-2xl flex items-start gap-3 text-xs text-blue-800 dark:text-blue-300">
                         <i data-lucide="info" class="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5"></i>
                         <div class="leading-relaxed">
@@ -1116,7 +1118,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     </template>
 
-    <!-- Modal: Add Activity -->
+    <?php /* Modal: Add Activity */ ?>
     <template x-teleport="body">
         <div x-show="activityModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="activityModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
             <div class="bg-white dark:bg-[#181a20] w-full max-w-xl rounded-2xl shadow-xl border border-slate-200 dark:border-white/10 relative modal-box-smooth transform-gpu">
@@ -1155,28 +1157,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                         : null;
                 ?>
                 <form action="<?= \App\Core\Router::url('/activities') ?>" method="POST" 
-                      @submit="
-                        const actDate = $el.querySelector('input[name=activity_date]')?.value;
-                        if (!actDate) {
-                            window.notify.warning('กรุณาเลือกวันที่จัดกิจกรรมย่อย');
-                            $event.preventDefault();
-                            return false;
-                        }
-                        const pStart = '<?= $subStartDate ?>';
-                        const pEnd = '<?= $subEndDate ?>';
-                        const pStartThai = '<?= $subStartThai ?>';
-                        const pEndThai = '<?= $subEndThai ?>';
-                        if (pStart && actDate < pStart) {
-                            window.notify.warning('วันที่จัดกิจกรรมย่อยต้องไม่น้อยกว่าวันเริ่มกิจกรรมหลัก (' + pStartThai + ')');
-                            $event.preventDefault();
-                            return false;
-                        }
-                        if (pEnd && actDate > pEnd) {
-                            window.notify.warning('วันที่จัดกิจกรรมย่อยต้องไม่มากกว่าวันสิ้นสุดกิจกรรมหลัก (' + pEndThai + ')');
-                            $event.preventDefault();
-                            return false;
-                        }
-                      "
+                      @submit="$guard($event, !$val($el, 'activity_date'), 'กรุณาเลือกวันที่จัดกิจกรรมย่อย', '<?= $subStartDate ?>' && $val($el, 'activity_date') < '<?= $subStartDate ?>', 'วันที่จัดกิจกรรมย่อยต้องไม่น้อยกว่าวันเริ่มกิจกรรมหลัก (<?= $subStartThai ?>)', '<?= $subEndDate ?>' && $val($el, 'activity_date') > '<?= $subEndDate ?>', 'วันที่จัดกิจกรรมย่อยต้องไม่มากกว่าวันสิ้นสุดกิจกรรมหลัก (<?= $subEndThai ?>)')"
                       class="p-6 space-y-4">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                     <input type="hidden" name="project_id" value="<?= $project['id'] ?>">
@@ -1236,7 +1217,7 @@ window.subProjectShowPage = function subProjectShowPage() {
         </div>
     </template>
 
-    <!-- Modal: Disburse Budget -->
+    <?php /* Modal: Disburse Budget */ ?>
     <?php if (\App\Core\Auth::canDisburse()): ?>
     <template x-teleport="body">
         <div x-show="disburseModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="disburseModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
@@ -1252,14 +1233,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                 </div>
 
                 <form action="<?= \App\Core\Router::url('/budgets/disburse') ?>" method="POST" enctype="multipart/form-data" 
-                      @submit="
-                        const disDate = $el.querySelector('input[name=disbursement_date]')?.value;
-                        if (!disDate) {
-                            window.notify.warning('กรุณาเลือกวันที่เบิกจ่าย');
-                            $event.preventDefault();
-                            return false;
-                        }
-                      "
+                      @submit="$guard($event, !$val($el, 'disbursement_date'), 'กรุณาเลือกวันที่เบิกจ่าย')"
                       class="p-6 space-y-4">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                     <input type="hidden" name="project_id" value="<?= $project['id'] ?>">
@@ -1307,7 +1281,7 @@ window.subProjectShowPage = function subProjectShowPage() {
     </template>
     <?php endif; ?>
 
-    <!-- Modal: Manual Progress Override -->
+    <?php /* Modal: Manual Progress Override */ ?>
     <template x-teleport="body">
         <div x-show="manualModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="manualModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
             <div class="bg-white dark:bg-[#181a20] w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 dark:border-white/10 overflow-hidden modal-box-smooth transform-gpu">
@@ -1333,7 +1307,7 @@ window.subProjectShowPage = function subProjectShowPage() {
     </template>
 
 
-    <!-- Modal: Edit Sub-Project -->
+    <?php /* Modal: Edit Sub-Project */ ?>
     <template x-teleport="body">
     <div x-show="editSubModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="editSubModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full overflow-hidden max-h-[90vh] flex flex-col modal-box-smooth transform-gpu">
@@ -1360,50 +1334,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                 $parentEndThai = !empty($parentEndRaw) ? date('d/m/', strtotime($parentEndRaw)) . (date('Y', strtotime($parentEndRaw)) + 543) : 'ไม่ระบุ';
             ?>
             <form action="<?= \App\Core\Router::url("/sub-projects/{$project['id']}/update") ?>" method="POST" 
-                  @submit.prevent="
-                    const form = $el;
-                    const maxB = <?= $maxAllowedSubBudget ?>;
-                    const bVal = parseFloat(form.querySelector('input[name=budget]')?.value || 0);
-                    if (maxB > 0 && bVal > maxB) {
-                        window.notify.warning('งบประมาณโครงการย่อย (' + bVal.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' บาท) ต้องไม่เกินงบประมาณคงเหลือของโครงการหลักที่จัดสรรได้ (' + maxB.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' บาท)');
-                        return false;
-                    }
-                    const pStart = '<?= $parentStartRaw ?>';
-                    const pEnd = '<?= $parentEndRaw ?>';
-                    const pStartThai = '<?= $parentStartThai ?>';
-                    const pEndThai = '<?= $parentEndThai ?>';
-                    const sStart = form.querySelector('input[name=start_date]')?.value || '';
-                    const sEnd = form.querySelector('input[name=end_date]')?.value || '';
-                    if (!sStart || !sEnd) {
-                        window.notify.warning('กรุณาระบุวันที่เริ่มต้นและวันที่สิ้นสุดของโครงการย่อย');
-                        return false;
-                    }
-                    if (sStart > sEnd) {
-                        window.notify.warning('วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุดของโครงการย่อย');
-                        return false;
-                    }
-                    const isOutsideBounds = (pStart && sStart < pStart) || (pEnd && sEnd > pEnd);
-                    const confirmInput = form.querySelector('input[name=confirm_outside_dates]');
-                    if (isOutsideBounds && confirmInput && confirmInput.value !== '1') {
-                        let warnDetails = [];
-                        if (pStart && sStart < pStart) warnDetails.push('วันที่เริ่มต้นอยู่ก่อนกำหนดการของโครงการหลัก (' + pStartThai + ')');
-                        if (pEnd && sEnd > pEnd) warnDetails.push('วันที่สิ้นสุดเกินกำหนดการของโครงการหลัก (' + pEndThai + ')');
-                        window.confirmModal({
-                            type: 'warning',
-                            title: 'ยืนยันกำหนดวันที่นอกกรอบเวลา',
-                            message: 'วันที่ของกิจกรรมหลักอยู่นอกกรอบเวลาของโครงการหลัก (' + pStartThai + ' ถึง ' + pEndThai + ')\n• ' + warnDetails.join('\n• ') + '\n\nคุณต้องการยืนยันการบันทึกกิจกรรมหลักนี้หรือไม่?',
-                            confirmText: 'ยืนยันบันทึก',
-                            cancelText: 'กลับไปแก้ไข'
-                        }).then((confirmed) => {
-                            if (confirmed) {
-                                confirmInput.value = '1';
-                                form.submit();
-                            }
-                        });
-                        return false;
-                    }
-                    form.submit();
-                  "
+                  @submit.prevent="$submitInParent($event, { pStart: '<?= $parentStartRaw ?>', pEnd: '<?= $parentEndRaw ?>', pStartThai: '<?= $parentStartThai ?>', pEndThai: '<?= $parentEndThai ?>', maxBudget: <?= $maxAllowedSubBudget ?>, budgetOnlyWhenMaxPositive: true, budgetFirst: true, budgetLabel: 'งบประมาณโครงการย่อย', missingDatesMsg: 'กรุณาระบุวันที่เริ่มต้นและวันที่สิ้นสุดของโครงการย่อย', startAfterEndMsg: 'วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุดของโครงการย่อย' })"
                   class="p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                 <input type="hidden" name="confirm_outside_dates" value="0">
@@ -1429,9 +1360,9 @@ window.subProjectShowPage = function subProjectShowPage() {
                                    max="<?= $maxAllowedSubBudget ?>"
                                 <?php endif; ?>
                                name="budget" x-model="editBudget" required
-                               :class="{ '!border-rose-400 dark:!border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 text-rose-600': maxParentBudget > 0 && parseFloat(editBudget || 0) > maxParentBudget }"
+                               :class="{ '!border-rose-400 dark:!border-rose-500 focus:border-rose-500 focus:ring-rose-500/20 text-rose-600': maxParentBudget > 0 && $float(editBudget || 0) > maxParentBudget }"
                                class="w-full h-10 px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white font-mono">
-                        <template x-if="maxParentBudget > 0 && parseFloat(editBudget || 0) > maxParentBudget">
+                        <template x-if="maxParentBudget > 0 && $float(editBudget || 0) > maxParentBudget">
                             <p class="text-[11px] text-rose-500 mt-1 font-medium flex items-center gap-1">
                                 <i data-lucide="alert-circle" class="w-3 h-3 inline"></i> ห้ามเกินงบประมาณคงเหลือของโครงการหลัก (จัดสรรได้สูงสุด: <?= number_format($maxAllowedSubBudget, 2) ?> บาท)
                             </p>
@@ -1446,7 +1377,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                     </div>
                 </div>
 
-                <!-- Informational Box: Parent Project Date Bounds -->
+                <?php /* Informational Box: Parent Project Date Bounds */ ?>
                 <?php if (!empty($parentStartRaw) || !empty($parentEndRaw)): ?>
                     <div class="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-xs text-blue-800 dark:text-blue-300 flex items-start gap-2.5">
                         <i data-lucide="calendar" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"></i>
@@ -1548,7 +1479,7 @@ window.subProjectShowPage = function subProjectShowPage() {
     </div>
     </template>
 
-    <!-- Modal: Edit Activity -->
+    <?php /* Modal: Edit Activity */ ?>
     <template x-teleport="body">
     <div x-show="editActModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="editActModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full overflow-hidden modal-box-smooth transform-gpu">
@@ -1568,28 +1499,7 @@ window.subProjectShowPage = function subProjectShowPage() {
             </div>
 
             <form :action="'<?= \App\Core\Router::url('/activities') ?>/' + (selectedAct.id || '') + '/update'" method="POST" 
-                  @submit="
-                    const actDate = $el.querySelector('input[name=activity_date]')?.value;
-                    if (!actDate) {
-                        window.notify.warning('กรุณาเลือกวันที่จัดกิจกรรมย่อย');
-                        $event.preventDefault();
-                        return false;
-                    }
-                    const pStart = '<?= $subStartDate ?>';
-                    const pEnd = '<?= $subEndDate ?>';
-                    const pStartThai = '<?= $subStartThai ?>';
-                    const pEndThai = '<?= $subEndThai ?>';
-                    if (pStart && actDate < pStart) {
-                        window.notify.warning('วันที่จัดกิจกรรมย่อยต้องไม่น้อยกว่าวันเริ่มกิจกรรมหลัก (' + pStartThai + ')');
-                        $event.preventDefault();
-                        return false;
-                    }
-                    if (pEnd && actDate > pEnd) {
-                        window.notify.warning('วันที่จัดกิจกรรมย่อยต้องไม่มากกว่าวันสิ้นสุดกิจกรรมหลัก (' + pEndThai + ')');
-                        $event.preventDefault();
-                        return false;
-                    }
-                  "
+                  @submit="$guard($event, !$val($el, 'activity_date'), 'กรุณาเลือกวันที่จัดกิจกรรมย่อย', '<?= $subStartDate ?>' && $val($el, 'activity_date') < '<?= $subStartDate ?>', 'วันที่จัดกิจกรรมย่อยต้องไม่น้อยกว่าวันเริ่มกิจกรรมหลัก (<?= $subStartThai ?>)', '<?= $subEndDate ?>' && $val($el, 'activity_date') > '<?= $subEndDate ?>', 'วันที่จัดกิจกรรมย่อยต้องไม่มากกว่าวันสิ้นสุดกิจกรรมหลัก (<?= $subEndThai ?>)')"
                   class="p-6 space-y-4">
                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
@@ -1651,14 +1561,14 @@ window.subProjectShowPage = function subProjectShowPage() {
                 </div>
 
                 <div class="space-y-4">
-                    <!-- Dropdown สถานะกิจกรรมย่อย ให้เข้าธีมเทศบาล Modern Theme -->
+                    <?php /* Dropdown สถานะกิจกรรมย่อย ให้เข้าธีมเทศบาล Modern Theme */ ?>
                     <div class="relative" @click.outside="editActStatusOpen = false">
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                             สถานะกิจกรรมย่อย <span class="text-rose-500">*</span>
                         </label>
                         <input type="hidden" name="status" :value="selectedAct.status">
 
-                        <!-- Trigger Button -->
+                        <?php /* Trigger Button */ ?>
                         <button type="button" 
                                 @click="editActStatusOpen = !editActStatusOpen"
                                 class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl text-xs flex items-center justify-between transition focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 shadow-2xs">
@@ -1675,7 +1585,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                             </svg>
                         </button>
 
-                        <!-- Dropdown Menu Popover (Drop-Up เพื่อไม่ให้ล้นหรือถูกตัดขอบล่างของ Modal) -->
+                        <?php /* Dropdown Menu Popover (Drop-Up เพื่อไม่ให้ล้นหรือถูกตัดขอบล่างของ Modal) */ ?>
                         <div x-show="editActStatusOpen" 
                              x-cloak
                              x-transition:enter="transition ease-out duration-150"
@@ -1712,7 +1622,7 @@ window.subProjectShowPage = function subProjectShowPage() {
                         </div>
                     </div>
 
-                    <!-- Details / Notes -->
+                    <?php /* Details / Notes */ ?>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                             รายละเอียด / หมายเหตุ
@@ -1739,7 +1649,7 @@ window.subProjectShowPage = function subProjectShowPage() {
     </div>
     </template>
 
-    <!-- Modal: Upload Attachment or Photo -->
+    <?php /* Modal: Upload Attachment or Photo */ ?>
     <template x-teleport="body">
     <div x-show="uploadModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="uploadModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
         <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-w-md w-full overflow-hidden modal-box-smooth transform-gpu">

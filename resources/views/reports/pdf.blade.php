@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>รายงานสรุปผลการดำเนินงานและงบประมาณโครงการ (PDF Export) - ระบบติดตามและบริหารโครงการเทศบาล</title>
     
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+    <?php /* Fonts */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" src="<?= \App\Core\Router::url('/js/lucide.min.js') ?>"></script>
 
-    <style>
+    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         body { 
             font-family: 'Sarabun', Tahoma, 'Angsana New', sans-serif; 
             font-size: 12px; 
@@ -52,13 +49,13 @@
             }
         }
     </style>
-    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
-         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
-    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/print.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/print.css') ?: '1' ?>">
+    <?php /* Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>"> rules of equal specificity. */ ?>
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/print.css') ?>?v=<?= substr(md5((string)@filemtime(dirname(__DIR__, 3) . '/public/css/print.css')), 0, 8) ?>">
 </head>
 <body class="p-4 sm:p-8">
 
-    <!-- Action Bar (Hidden when printing) -->
+    <?php /* Action Bar (Hidden when printing) */ ?>
     <div class="no-print max-w-7xl mx-auto mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <a href="<?= \App\Core\Router::url('/reports') ?>" 
@@ -87,10 +84,10 @@
         </div>
     </div>
 
-    <!-- Official Report Sheet (A4 Landscape Formatted) -->
+    <?php /* Official Report Sheet (A4 Landscape Formatted) */ ?>
     <div class="page-container max-w-7xl mx-auto bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-slate-200 print:border-none print:shadow-none print:p-0">
         
-        <!-- Header Section with Emblem & Title -->
+        <?php /* Header Section with Emblem & Title */ ?>
         <div class="flex items-start justify-between border-b-2 border-slate-900 pb-5 mb-6">
             <div class="flex items-center gap-4">
                 <img src="<?= \App\Core\Router::url('/images/mobile-logo.webp') ?>" 
@@ -118,7 +115,7 @@
             </div>
         </div>
 
-        <!-- KPI Summary Cards in Report -->
+        <?php /* KPI Summary Cards in Report */ ?>
         <?php 
             $totalCount = count($projects);
             $totalBudgetVal = (float)$totalBudget;
@@ -145,7 +142,7 @@
             </div>
         </div>
 
-        <!-- Data Table -->
+        <?php /* Data Table */ ?>
         <table class="w-full text-left border-collapse text-[11px] border border-slate-300">
             <thead>
                 <tr class="bg-slate-100 text-slate-900 border-b-2 border-slate-300 font-bold">
@@ -198,7 +195,7 @@
                     </tr>
                 <?php endforeach; ?>
 
-                <!-- Summary Total Row -->
+                <?php /* Summary Total Row */ ?>
                 <tr class="bg-slate-200/90 font-bold border-t-2 border-slate-400 text-slate-900">
                     <td colspan="5" class="p-2.5 border border-slate-300 text-center">
                         ยอดรวมทั้งสิ้น (<?= number_format($totalCount) ?> รายการ)
@@ -213,7 +210,7 @@
             </tbody>
         </table>
 
-        <!-- Official Signatures Block -->
+        <?php /* Official Signatures Block */ ?>
         <div class="grid grid-cols-2 gap-16 mt-12 pt-8 text-center text-xs">
             <div class="space-y-8">
                 <p class="text-slate-600">ลงชื่อ.........................................................................</p>
@@ -233,7 +230,7 @@
 
     </div>
 
-    <!-- Auto-Print / Lucide Icons Initializer -->
+    <?php /* Auto-Print / Lucide Icons Initializer */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         document.getElementById('pdfReportLogo')?.addEventListener('error', function() {
             this.style.display = 'none';
@@ -252,7 +249,7 @@
             if (window.lucide) {
                 lucide.createIcons();
             }
-            // Automatically prompt the user to save as PDF / print
+            // Automatically open the print dialog for PDF export
             setTimeout(function() {
                 window.print();
             }, 600);

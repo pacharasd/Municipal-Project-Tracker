@@ -228,10 +228,12 @@ window.projectShowPage = function projectShowPage() {
         }
     };
 }
+// Alpine CSP build: x-data="projectShowPage()" needs a registered component
+;(function () { function register() { Alpine.data('projectShowPage', window.projectShowPage); } if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); } })();
 </script>
 
 <div class="space-y-6 w-full max-w-full min-w-0" x-data="projectShowPage()">
-    <!-- Breadcrumb & Back -->
+    <?php /* Breadcrumb & Back */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <a href="<?= \App\Core\Router::url('/projects') ?>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> ย้อนกลับไปหน้ารายการโครงการ
@@ -258,7 +260,7 @@ window.projectShowPage = function projectShowPage() {
         </div>
     </div>
 
-    <!-- Main Project Info Card -->
+    <?php /* Main Project Info Card */ ?>
     <?php
         $mStartRaw = $project['start_date'] ?? '';
         $mEndRaw = $project['end_date'] ?? '';
@@ -306,7 +308,7 @@ window.projectShowPage = function projectShowPage() {
         $problemSubCount = count($problemSubs);
     ?>
 
-    <!-- Problem Alert Banner หากโครงการหลักติดสถานะมีปัญหา/ล่าช้า -->
+    <?php /* Problem Alert Banner หากโครงการหลักติดสถานะมีปัญหา/ล่าช้า */ ?>
     <?php if ($mainStatus === 'has_problem' || $problemSubCount > 0): ?>
         <div class="p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200 shadow-2xs flex items-start gap-3.5">
             <div class="p-2 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">
@@ -347,7 +349,7 @@ window.projectShowPage = function projectShowPage() {
                 <?php endif; ?>
             </div>
 
-            <!-- Status Badge ของโครงการหลัก (มุมขวาบน) -->
+            <?php /* Status Badge ของโครงการหลัก (มุมขวาบน) */ ?>
             <div class="shrink-0">
                 <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full border shadow-2xs shrink-0 whitespace-nowrap <?= $mainStBadge['class'] ?>"
                       title="สถานะภาพรวมโครงการหลัก (คำนวณอัตโนมัติตามความคืบหน้าและกิจกรรมหลัก)">
@@ -379,10 +381,10 @@ window.projectShowPage = function projectShowPage() {
             </div>
         <?php endif; ?>
 
-        <!-- Project Timeline / Duration Info -->
+        <?php /* Project Timeline / Duration Info */ ?>
         <div class="mt-4 p-4 rounded-2xl bg-slate-50/80 dark:bg-[#12141a]/60 border border-slate-200/80 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm">
-                <!-- วันที่เริ่มต้น -->
+                <?php /* วันที่เริ่มต้น */ ?>
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                         <i data-lucide="calendar" class="w-4 h-4"></i>
@@ -400,7 +402,7 @@ window.projectShowPage = function projectShowPage() {
 
                 <div class="hidden sm:block text-slate-300 dark:text-slate-700">|</div>
 
-                <!-- วันที่สิ้นสุด -->
+                <?php /* วันที่สิ้นสุด */ ?>
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                         <i data-lucide="calendar-check" class="w-4 h-4"></i>
@@ -429,7 +431,7 @@ window.projectShowPage = function projectShowPage() {
             $totalSubBudget = array_sum(array_column($project['sub_projects'] ?? [], 'budget'));
             $remainingParentBudget = max(0, (float)($project['budget'] ?? 0) - $totalSubBudget);
         ?>
-        <!-- KPI Grid -->
+        <?php /* KPI Grid */ ?>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-white/[0.08]">
             <div>
                 <div class="text-xs text-slate-400 dark:text-slate-500">งบประมาณที่ได้รับจัดสรร</div>
@@ -461,7 +463,7 @@ window.projectShowPage = function projectShowPage() {
             </div>
         </div>
 
-        <!-- Evaluation Section Card -->
+        <?php /* Evaluation Section Card */ ?>
         <div class="mt-6 pt-6 border-t border-slate-100 dark:border-white/[0.08]">
             <div class="p-4 sm:p-5 rounded-2xl <?= $evalGrade ? $evalGrade['bgClass'] : 'bg-slate-50/80 dark:bg-[#12141a]/60 border border-slate-200/80 dark:border-white/[0.06]' ?> transition-all">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -523,14 +525,14 @@ window.projectShowPage = function projectShowPage() {
         </div>
     </div>
 
-    <!-- Sub-projects Section -->
+    <?php /* Sub-projects Section */ ?>
     <div class="bg-white dark:bg-[#161922] p-4 sm:p-6 lg:p-8 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm space-y-4 sm:space-y-6">
         
-        <!-- Header & Search Toolbar (Responsive & Polished) -->
+        <?php /* Header & Search Toolbar (Responsive & Polished) */ ?>
         <div class="pb-3 sm:pb-4 border-b border-slate-100 dark:border-white/[0.06] space-y-3">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
                 
-                <!-- Title, Badge & Subtitle (With Action button aligned on mobile) -->
+                <?php /* Title, Badge & Subtitle (With Action button aligned on mobile) */ ?>
                 <div class="flex items-center justify-between gap-3 w-full md:w-auto">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -551,10 +553,10 @@ window.projectShowPage = function projectShowPage() {
                         </div>
                     </div>
 
-                    <!-- Action Button: Visible on mobile aligned with title -->
+                    <?php /* Action Button: Visible on mobile aligned with title */ ?>
                     <?php if (\App\Core\Auth::canManageProjects()): ?>
                         <button type="button" 
-                                @click="createSubModal = true; $nextTick(() => { window.safeCreateIcons && window.safeCreateIcons($el); });" 
+                                @click="$do(createSubModal = true, $icons())" 
                                 class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl transition-all shadow-sm shadow-emerald-600/20 whitespace-nowrap cursor-pointer shrink-0">
                             <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                             <span>เพิ่มกิจกรรมหลัก</span>
@@ -562,7 +564,7 @@ window.projectShowPage = function projectShowPage() {
                     <?php endif; ?>
                 </div>
 
-                <!-- Desktop / Tablet Search & Action Button Container -->
+                <?php /* Desktop / Tablet Search & Action Button Container */ ?>
                 <div class="flex items-center gap-2.5 w-full md:w-auto">
                     <?php if (!empty($project['sub_projects'])): ?>
                         <div class="relative w-full md:w-64">
@@ -574,17 +576,17 @@ window.projectShowPage = function projectShowPage() {
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             <button type="button" 
                                     x-show="subSearch" 
-                                    @click="subSearch = ''; subPage = 1;" 
+                                    @click="$do(subSearch = '', subPage = 1)" 
                                     class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     <?php endif; ?>
 
-                    <!-- Action Button: Visible on desktop side-by-side with search -->
+                    <?php /* Action Button: Visible on desktop side-by-side with search */ ?>
                     <?php if (\App\Core\Auth::canManageProjects()): ?>
                         <button type="button" 
-                                @click="createSubModal = true; $nextTick(() => { window.safeCreateIcons && window.safeCreateIcons($el); });" 
+                                @click="$do(createSubModal = true, $icons())" 
                                 class="hidden md:inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl transition-all shadow-md shadow-emerald-600/20 whitespace-nowrap cursor-pointer shrink-0">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
                             <span>เพิ่มกิจกรรมหลัก</span>
@@ -665,7 +667,7 @@ window.projectShowPage = function projectShowPage() {
                             </tr>
                         <?php endforeach; ?>
 
-                        <!-- Empty state when search has no match -->
+                        <?php /* Empty state when search has no match */ ?>
                         <tr x-show="filteredSubProjects.length === 0" style="display: none;">
                             <td colspan="7" class="py-10 text-center text-slate-400">
                                 <div class="flex flex-col items-center justify-center">
@@ -679,7 +681,7 @@ window.projectShowPage = function projectShowPage() {
                 </table>
             </div>
 
-            <!-- Sub-projects Pagination Footer -->
+            <?php /* Sub-projects Pagination Footer */ ?>
             <div x-show="filteredSubProjects.length > 0" class="pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
                 <div class="flex items-center gap-3">
                     <span class="text-slate-500 dark:text-slate-400">
@@ -698,7 +700,7 @@ window.projectShowPage = function projectShowPage() {
                             </svg>
                         </button>
 
-                        <!-- Themed Dropdown Flyout (Pops Up) -->
+                        <?php /* Themed Dropdown Flyout (Pops Up) */ ?>
                         <div x-show="openSubPerPage" 
                              x-cloak
                              x-transition:enter="transition ease-out duration-100"
@@ -716,7 +718,7 @@ window.projectShowPage = function projectShowPage() {
                             <div class="space-y-0.5">
                                 <template x-for="opt in [5, 10, 20, 'all']" :key="opt">
                                     <button type="button" 
-                                            @click="setSubPerPage(opt); openSubPerPage = false" 
+                                            @click="$do(setSubPerPage(opt), openSubPerPage = false)" 
                                             class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                             :class="subPerPage == opt 
                                                 ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20' 
@@ -732,7 +734,7 @@ window.projectShowPage = function projectShowPage() {
                     </div>
                 </div>
 
-                <!-- Pagination buttons -->
+                <?php /* Pagination buttons */ ?>
                 <template x-if="subTotalPages > 1 && subPerPage !== 'all'">
                     <div class="flex items-center gap-1">
                         <button type="button" @click="setSubPage(1)" :disabled="subPage === 1"
@@ -778,7 +780,7 @@ window.projectShowPage = function projectShowPage() {
         <?php endif; ?>
     </div>
 
-    <!-- Modal: Create Sub-project -->
+    <?php /* Modal: Create Sub-project */ ?>
     <?php if (\App\Core\Auth::canManageProjects()): ?>
     <template x-teleport="body">
         <div x-show="createSubModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="createSubModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
@@ -800,54 +802,7 @@ window.projectShowPage = function projectShowPage() {
                     $parentEndThai = !empty($parentEndRaw) ? date('d/m/', strtotime($parentEndRaw)) . (date('Y', strtotime($parentEndRaw)) + 543) : 'ไม่ระบุ';
                 ?>
                 <form action="<?= \App\Core\Router::url('/sub-projects') ?>" method="POST" 
-                      @submit.prevent="
-                        const form = $el;
-                        const pStart = '<?= $parentStartRaw ?>';
-                        const pEnd = '<?= $parentEndRaw ?>';
-                        const pStartThai = '<?= $parentStartThai ?>';
-                        const pEndThai = '<?= $parentEndThai ?>';
-                        const start = form.querySelector('input[name=start_date]')?.value;
-                        const end = form.querySelector('input[name=end_date]')?.value;
-                        if (!start) {
-                            window.notify.warning('กรุณาเลือกวันที่เริ่มต้น');
-                            return false;
-                        }
-                        if (!end) {
-                            window.notify.warning('กรุณาเลือกวันที่สิ้นสุด');
-                            return false;
-                        }
-                        if (start > end) {
-                            window.notify.warning('วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุดของกิจกรรมหลัก');
-                            return false;
-                        }
-                        const maxBudget = <?= (float)$remainingParentBudget ?>;
-                        const budgetVal = parseFloat(form.querySelector('input[name=budget]')?.value || 0);
-                        if (budgetVal > maxBudget) {
-                            window.notify.warning('งบประมาณกิจกรรมหลัก (' + budgetVal.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' บาท) ต้องไม่เกินงบประมาณคงเหลือของโครงการหลักที่จัดสรรได้ (' + maxBudget.toLocaleString('th-TH', {minimumFractionDigits: 2}) + ' บาท)');
-                            return false;
-                        }
-                        const isOutsideBounds = (pStart && start < pStart) || (pEnd && end > pEnd);
-                        const confirmInput = form.querySelector('input[name=confirm_outside_dates]');
-                        if (isOutsideBounds && confirmInput && confirmInput.value !== '1') {
-                            let warnDetails = [];
-                            if (pStart && start < pStart) warnDetails.push('วันที่เริ่มต้นอยู่ก่อนกำหนดการของโครงการหลัก (' + pStartThai + ')');
-                            if (pEnd && end > pEnd) warnDetails.push('วันที่สิ้นสุดเกินกำหนดการของโครงการหลัก (' + pEndThai + ')');
-                            window.confirmModal({
-                                type: 'warning',
-                                title: 'ยืนยันกำหนดวันที่นอกกรอบเวลา',
-                                message: 'วันที่ของกิจกรรมหลักอยู่นอกกรอบเวลาของโครงการหลัก (' + pStartThai + ' ถึง ' + pEndThai + ')\n• ' + warnDetails.join('\n• ') + '\n\nคุณต้องการยืนยันการบันทึกกิจกรรมหลักนี้หรือไม่?',
-                                confirmText: 'ยืนยันบันทึก',
-                                cancelText: 'กลับไปแก้ไข'
-                            }).then((confirmed) => {
-                                if (confirmed) {
-                                    confirmInput.value = '1';
-                                    form.submit();
-                                }
-                            });
-                            return false;
-                        }
-                        form.submit();
-                      "
+                      @submit.prevent="$submitInParent($event, { pStart: '<?= $parentStartRaw ?>', pEnd: '<?= $parentEndRaw ?>', pStartThai: '<?= $parentStartThai ?>', pEndThai: '<?= $parentEndThai ?>', maxBudget: <?= (float)$remainingParentBudget ?>, budgetOnlyWhenMaxPositive: false, budgetFirst: false, budgetLabel: 'งบประมาณกิจกรรมหลัก', missingStartMsg: 'กรุณาเลือกวันที่เริ่มต้น', missingEndMsg: 'กรุณาเลือกวันที่สิ้นสุด', startAfterEndMsg: 'วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุดของกิจกรรมหลัก' })"
                       class="p-6 space-y-4 overflow-y-auto flex-1">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                     <input type="hidden" name="parent_id" value="<?= $project['id'] ?>">
@@ -890,7 +845,7 @@ window.projectShowPage = function projectShowPage() {
                         <textarea name="objective" rows="2" placeholder="วัตถุประสงค์ของโครงการ..." class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#1f222e] text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"></textarea>
                     </div>
 
-                    <!-- Informational Box: Parent Project Date Bounds -->
+                    <?php /* Informational Box: Parent Project Date Bounds */ ?>
                     <?php if (!empty($parentStartRaw) || !empty($parentEndRaw)): ?>
                         <div class="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-xs text-blue-800 dark:text-blue-300 flex items-start gap-2.5">
                             <i data-lucide="calendar" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"></i>
@@ -934,16 +889,16 @@ window.projectShowPage = function projectShowPage() {
                                 <input type="number" step="0.01" min="0" 
                                        max="<?= (float)$remainingParentBudget ?>"
                                        name="budget" x-model="subBudget" required placeholder="0.00" 
-                                       :class="{ '!border-rose-400 dark:!border-rose-500 focus:!border-rose-500 focus:ring-rose-500/20 !text-rose-600': parseFloat(subBudget || 0) > maxBudget }"
+                                       :class="{ '!border-rose-400 dark:!border-rose-500 focus:!border-rose-500 focus:ring-rose-500/20 !text-rose-600': $float(subBudget || 0) > maxBudget }"
                                        class="w-full h-10 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#1f222e] text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                             </div>
                             <div class="h-4 mt-1 flex items-center overflow-hidden">
-                                <template x-if="parseFloat(subBudget || 0) > maxBudget">
+                                <template x-if="$float(subBudget || 0) > maxBudget">
                                     <p class="text-[11px] text-rose-500 font-medium truncate flex items-center gap-1" title="ห้ามเกินงบประมาณคงเหลือ: <?= number_format($remainingParentBudget, 2) ?> บาท">
                                         <i data-lucide="alert-circle" class="w-3 h-3 inline shrink-0"></i> เกินงบจัดสรรได้ (สูงสุด <?= number_format($remainingParentBudget, 2) ?> บ.)
                                     </p>
                                 </template>
-                                <template x-if="!(parseFloat(subBudget || 0) > maxBudget)">
+                                <template x-if="!($float(subBudget || 0) > maxBudget)">
                                     <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium truncate" title="คงเหลือที่จัดสรรได้: <?= number_format($remainingParentBudget, 2) ?> บาท">
                                         คงเหลือจัดสรรได้: <?= number_format($remainingParentBudget, 2) ?> บ.
                                     </p>
@@ -980,7 +935,7 @@ window.projectShowPage = function projectShowPage() {
     </template>
     <?php endif; ?>
 
-    <!-- Modal: Edit Project -->
+    <?php /* Modal: Edit Project */ ?>
     <?php if (\App\Core\Auth::canManageParentProjects()): ?>
     <template x-teleport="body">
         <div x-show="editModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="editModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
@@ -1027,9 +982,12 @@ window.projectShowPage = function projectShowPage() {
                             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                                 สถานะโครงการ <span class="text-rose-500">*</span>
                             </label>
-                            <div class="relative" x-data="{
+                            <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Alpine CSP build: components with methods/getters must be registered, not written inline in x-data
+    function register() { Alpine.data('subStatusSelect', function () { return {
                                 open: false,
-                                status: '<?= htmlspecialchars($project['status'] ?? 'in_progress') ?>',
+                                status: <?= json_encode($project['status'] ?? 'in_progress', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
                                 statuses: {
                                     'not_started': {
                                         label: 'ยังไม่เริ่ม',
@@ -1061,23 +1019,27 @@ window.projectShowPage = function projectShowPage() {
                                     this.status = val;
                                     this.open = false;
                                 }
-                            }" @click.outside="open = false">
+                            }; }); }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
+                            <div class="relative" x-data="subStatusSelect" @click.outside="open = false">
                                 <input type="hidden" name="status" :value="status" required>
                                 <button type="button" 
                                         @click="open = !open" 
                                         class="w-full h-10 px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#1f222e] text-slate-900 dark:text-white flex items-center justify-between focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer text-left shadow-2xs">
                                     <div class="flex items-center gap-2 min-w-0">
-                                        <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="statuses[status]?.dot || 'bg-slate-400'"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="(statuses[status] ? statuses[status].dot : '') || 'bg-slate-400'"></span>
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap"
-                                              :class="statuses[status]?.badge || 'bg-slate-100 text-slate-700'"
-                                              x-text="statuses[status]?.label || 'เลือกสถานะ'"></span>
+                                              :class="(statuses[status] ? statuses[status].badge : '') || 'bg-slate-100 text-slate-700'"
+                                              x-text="(statuses[status] ? statuses[status].label : '') || 'เลือกสถานะ'"></span>
                                     </div>
                                     <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-1.5" :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
                                 </button>
 
-                                <!-- Custom Floating Dropdown Menu -->
+                                <?php /* Custom Floating Dropdown Menu */ ?>
                                 <div x-show="open" 
                                      x-cloak
                                      x-transition:enter="transition ease-out duration-100"
@@ -1128,16 +1090,7 @@ window.projectShowPage = function projectShowPage() {
                                 }
                             }
                         ?>
-                        <div class="relative" x-data="{
-                            open: false,
-                            val: '<?= $currentCatId ?>',
-                            label: '<?= htmlspecialchars(addslashes($currentCatName)) ?>',
-                            select(id, name) {
-                                this.val = id;
-                                this.label = name;
-                                this.open = false;
-                            }
-                        }" @click.outside="open = false">
+                        <div class="relative" x-data="simpleSelect('<?= $currentCatId ?>', '<?= htmlspecialchars(addslashes($currentCatName)) ?>')" @click.outside="open = false">
                             <input type="hidden" name="category_id" :value="val" required>
                             <button type="button" 
                                     @click="open = !open" 
@@ -1234,7 +1187,7 @@ window.projectShowPage = function projectShowPage() {
     </template>
     <?php endif; ?>
 
-    <!-- Modal: Evaluate Project -->
+    <?php /* Modal: Evaluate Project */ ?>
     <?php if (\App\Core\Auth::canManageParentProjects() && ($project['status'] ?? '') !== 'cancelled'): ?>
     <template x-teleport="body">
         <div x-show="evalModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="evalModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto modal-backdrop-smooth">
@@ -1257,12 +1210,12 @@ window.projectShowPage = function projectShowPage() {
                 <form action="<?= \App\Core\Router::url("/projects/{$project['id']}/evaluate") ?>" method="POST" class="p-4 sm:p-6 space-y-4">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
-                    <!-- Unified Assessment Card (Grade Badge, Centered Score Input, Full-Width Slider & Segmented Presets) -->
+                    <?php /* Unified Assessment Card (Grade Badge, Centered Score Input, Full-Width Slider & Segmented Presets) */ ?>
                     <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/[0.02] shadow-2xs transition-all duration-300 space-y-3">
                         
-                        <!-- Header Row: Grade Letter + Criteria (Left) & Sleek Capsule Stepper (Right) -->
+                        <?php /* Header Row: Grade Letter + Criteria (Left) & Sleek Capsule Stepper (Right) */ ?>
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-white/[0.08] transition-colors">
-                            <!-- Grade Letter & Criteria -->
+                            <?php /* Grade Letter & Criteria */ ?>
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center text-xl sm:text-2xl font-black text-white shadow-md transition-all shrink-0" :class="currentGrade.bar">
                                     <span x-text="currentGrade.grade"></span>
@@ -1276,13 +1229,13 @@ window.projectShowPage = function projectShowPage() {
                                 </div>
                             </div>
 
-                            <!-- Sleek Unified Capsule Stepper (Neutral Border) -->
+                            <?php /* Sleek Unified Capsule Stepper (Neutral Border) */ ?>
                             <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/50 dark:border-white/5">
                                 <label for="evaluation-score-input" class="text-xs font-bold text-slate-700 dark:text-slate-300 sm:sr-only cursor-pointer">
                                     คะแนน (0–100) <span class="text-rose-500">*</span>:
                                 </label>
                                 <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-[#191c26] border border-slate-200 dark:border-white/10 shadow-xs transition-all w-38 sm:w-40 focus-within:border-emerald-500 dark:focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20">
-                                    <!-- Decrement Button -->
+                                    <?php /* Decrement Button */ ?>
                                     <button type="button" 
                                             @click="stepScore(-1)" 
                                             class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 active:scale-90 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer shrink-0 focus:outline-none"
@@ -1290,7 +1243,7 @@ window.projectShowPage = function projectShowPage() {
                                         <i data-lucide="minus" class="w-3.5 h-3.5 pointer-events-none"></i>
                                     </button>
 
-                                    <!-- Score Input Container -->
+                                    <?php /* Score Input Container */ ?>
                                     <div class="flex-1 flex items-center justify-center px-1 min-w-0">
                                         <input type="number" 
                                                id="evaluation-score-input"
@@ -1308,7 +1261,7 @@ window.projectShowPage = function projectShowPage() {
                                         </span>
                                     </div>
 
-                                    <!-- Increment Button -->
+                                    <?php /* Increment Button */ ?>
                                     <button type="button" 
                                             @click="stepScore(1)" 
                                             class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 active:scale-90 text-slate-600 dark:text-slate-300 flex items-center justify-center transition cursor-pointer shrink-0 focus:outline-none"
@@ -1319,7 +1272,7 @@ window.projectShowPage = function projectShowPage() {
                             </div>
                         </div>
 
-                        <!-- Compact Range Slider Bar (Neutral Track & Accent) -->
+                        <?php /* Compact Range Slider Bar (Neutral Track & Accent) */ ?>
                         <div class="space-y-1">
                             <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                                 <span class="font-medium flex items-center gap-1">
@@ -1327,7 +1280,7 @@ window.projectShowPage = function projectShowPage() {
                                     <span>เลื่อนสเกลปรับคะแนน</span>
                                 </span>
                                 <span class="font-mono font-bold" :class="currentGrade.text">
-                                    <span x-text="(parseFloat(evalScore) || 0).toFixed(1)"></span> / 100 คะแนน
+                                    <span x-text="($float(evalScore) || 0).toFixed(1)"></span> / 100 คะแนน
                                 </span>
                             </div>
 
@@ -1342,7 +1295,7 @@ window.projectShowPage = function projectShowPage() {
                                        class="eval-range-slider w-full h-2.5 rounded-full appearance-none cursor-pointer outline-none focus:outline-none focus:ring-0 focus-visible:ring-0 border-0 ring-0 transition-all">
                             </div>
 
-                            <!-- Clickable Tick Marks -->
+                            <?php /* Clickable Tick Marks */ ?>
                             <div class="flex justify-between text-[10px] font-mono text-slate-400 dark:text-slate-500 px-0.5 select-none">
                                 <button type="button" @click="evalScore = 0" class="hover:text-slate-700 dark:hover:text-white cursor-pointer font-semibold transition focus:outline-none">0</button>
                                 <button type="button" @click="evalScore = 25" class="hover:text-slate-700 dark:hover:text-white cursor-pointer font-semibold transition focus:outline-none">25</button>
@@ -1352,7 +1305,7 @@ window.projectShowPage = function projectShowPage() {
                             </div>
                         </div>
 
-                        <!-- International Standard Segmented Presets -->
+                        <?php /* International Standard Segmented Presets */ ?>
                         <div class="flex items-center gap-2 pt-2.5 border-t border-slate-200/80 dark:border-white/[0.08]">
                             <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">เลือกด่วน:</span>
                             <div class="inline-flex items-center p-0.5 bg-slate-200/60 dark:bg-white/[0.06] rounded-xl border border-slate-200/80 dark:border-white/10 shadow-2xs">
@@ -1395,7 +1348,7 @@ window.projectShowPage = function projectShowPage() {
                         </div>
                     </div>
 
-                    <style>
+                    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
                         .eval-no-outline,
                         .eval-no-outline:focus,
                         .eval-no-outline:focus-visible,
@@ -1456,7 +1409,7 @@ window.projectShowPage = function projectShowPage() {
                         }
                     </style>
 
-                    <!-- Notes / Comments -->
+                    <?php /* Notes / Comments */ ?>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                             ข้อเสนอแนะ / ความคิดเห็นของผู้ประเมิน (ทางเลือก)
@@ -1468,7 +1421,7 @@ window.projectShowPage = function projectShowPage() {
                                   class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#1f222e] text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"></textarea>
                     </div>
 
-                    <!-- Modal Actions -->
+                    <?php /* Modal Actions */ ?>
                     <div class="pt-4 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-end gap-3 flex-shrink-0">
                         <button type="button" @click="evalModal = false" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-colors cursor-pointer">
                             ยกเลิก

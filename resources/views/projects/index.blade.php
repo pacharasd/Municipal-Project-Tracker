@@ -398,7 +398,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
 </script>
 
 <div class="space-y-6" x-data="mainProjectsPage">
-    <!-- Header with Action -->
+    <?php /* Header with Action */ ?>
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-[#181a20] p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
@@ -418,17 +418,17 @@ if (window.Alpine && typeof Alpine.data === 'function') {
         </div>
     </div>
 
-    <!-- Filters Section -->
-    <form action="<?= \App\Core\Router::url('/projects') ?>" method="GET" @submit.prevent="currentPage = 1; scrollToTop(); syncUrl()" class="bg-white dark:bg-[#181a20] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
-        <!-- Search Keyword -->
+    <?php /* Filters Section */ ?>
+    <form action="<?= \App\Core\Router::url('/projects') ?>" method="GET" @submit.prevent="$do(currentPage = 1, scrollToTop(), syncUrl())" class="bg-white dark:bg-[#181a20] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
+        <?php /* Search Keyword */ ?>
         <div class="sm:col-span-6 lg:col-span-4 relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                 <i data-lucide="search" class="w-4 h-4"></i>
             </div>
-            <input type="text" name="search" x-model.debounce.250ms="search" @input.debounce.250ms="currentPage = 1; syncUrl()" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="ค้นหาชื่อโครงการ หรือกิจกรรมหลัก..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#12141a] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+            <input type="text" name="search" x-model.debounce.250ms="search" @input.debounce.250ms="$do(currentPage = 1, syncUrl())" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="ค้นหาชื่อโครงการ หรือกิจกรรมหลัก..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-[#12141a] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
         </div>
 
-        <!-- Fiscal Year Filter (Custom Dropdown) -->
+        <?php /* Fiscal Year Filter (Custom Dropdown) */ ?>
         <div class="sm:col-span-6 lg:col-span-3 relative" x-data="{ openFy: false }" @click.outside="openFy = false">
             <input type="hidden" name="fiscal_year_id" :value="fiscalYearFilter">
             <button type="button" 
@@ -448,7 +448,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                  x-transition:leave-end="transform opacity-0 scale-95"
                  class="absolute z-40 mt-1.5 w-full bg-white dark:bg-[#1f222e] rounded-xl shadow-xl border border-slate-200 dark:border-white/10 py-1 max-h-56 overflow-y-auto" 
                  style="display: none;">
-                <div @click="setFiscalYearFilter(''); openFy = false"
+                <div @click="$do(setFiscalYearFilter(''), openFy = false)"
                      class="px-3 py-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between"
                      :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': !fiscalYearFilter }">
                     <span>-- ทุกปีงบประมาณ --</span>
@@ -457,11 +457,11 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                     </svg>
                 </div>
                 <template x-for="fy in fiscalYearOptions" :key="fy.id">
-                    <div @click="setFiscalYearFilter(fy.id); openFy = false"
+                    <div @click="$do(setFiscalYearFilter(fy.id), openFy = false)"
                          class="px-3 py-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                         :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': String(fiscalYearFilter) === String(fy.id) }">
+                         :class="{ 'bg-emerald-50/70 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-400 font-semibold': $str(fiscalYearFilter) === $str(fy.id) }">
                         <span x-text="'ปี ' + fy.year + (fy.is_active ? ' (ปัจจุบัน)' : '')"></span>
-                        <svg x-show="String(fiscalYearFilter) === String(fy.id)" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg x-show="$str(fiscalYearFilter) === $str(fy.id)" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                         </svg>
                     </div>
@@ -469,8 +469,8 @@ if (window.Alpine && typeof Alpine.data === 'function') {
             </div>
         </div>
 
-        <!-- Evaluation Filter -->
-        <div class="sm:col-span-8 lg:col-span-3" @select-changed="if ($event.detail.name === 'evaluation') setEvaluationFilter($event.detail.value)">
+        <?php /* Evaluation Filter */ ?>
+        <div class="sm:col-span-8 lg:col-span-3" @select-changed="$event.detail.name === 'evaluation' ? setEvaluationFilter($event.detail.value) : null">
             <?php \App\Core\View::component('custom-select', [
                 'name' => 'evaluation',
                 'id' => 'project-evaluation-filter',
@@ -490,7 +490,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
             ]); ?>
         </div>
 
-        <!-- Submit & Clear Buttons -->
+        <?php /* Submit & Clear Buttons */ ?>
         <div class="sm:col-span-4 lg:col-span-2 flex items-center gap-2">
             <button type="submit" class="flex-1 py-2 px-4 text-xs sm:text-sm font-medium text-white bg-slate-800 dark:bg-slate-700 rounded-xl hover:bg-slate-900 dark:hover:bg-slate-600 transition-colors cursor-pointer text-center">
                 ค้นหา
@@ -526,9 +526,9 @@ if (window.Alpine && typeof Alpine.data === 'function') {
         <?php endif; ?>
     <?php endif; ?>
 
-    <!-- Toolbar: Per Page Selector, Total Counts & Status Filter Pills -->
+    <?php /* Toolbar: Per Page Selector, Total Counts & Status Filter Pills */ ?>
     <div id="projects-toolbar" class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#181a20] p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm text-xs text-slate-600 dark:text-slate-400">
-        <!-- Left: Per Page Selector & Summary Counts -->
+        <?php /* Left: Per Page Selector & Summary Counts */ ?>
         <div class="flex items-center justify-between md:justify-start gap-2.5 sm:gap-3 w-full md:w-auto">
             <div class="flex items-center gap-1.5 shrink-0">
                 <span class="font-medium text-slate-500 dark:text-slate-400">แสดง:</span>
@@ -550,19 +550,19 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                          x-transition:leave-end="transform opacity-0 scale-95"
                          class="absolute left-0 z-40 mt-1 w-36 bg-white dark:bg-[#1f222e] rounded-xl shadow-xl border border-slate-200 dark:border-white/10 py-1 overflow-hidden" 
                          style="display: none;">
-                        <div @click="setPerPage(5); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 5 }">
+                        <div @click="$do(setPerPage(5), openPerPage = false)" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 5 }">
                             <span>5 โครงการ / หน้า</span>
                             <svg x-show="perPage == 5" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <div @click="setPerPage(10); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 10 }">
+                        <div @click="$do(setPerPage(10), openPerPage = false)" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 10 }">
                             <span>10 โครงการ / หน้า</span>
                             <svg x-show="perPage == 10" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <div @click="setPerPage(20); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 20 }">
+                        <div @click="$do(setPerPage(20), openPerPage = false)" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage == 20 }">
                             <span>20 โครงการ / หน้า</span>
                             <svg x-show="perPage == 20" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <div @click="setPerPage('all'); openPerPage = false" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage === 'all' }">
+                        <div @click="$do(setPerPage('all'), openPerPage = false)" class="px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between" :class="{ 'font-bold !text-emerald-600 dark:!text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/10': perPage === 'all' }">
                             <span>แสดงทั้งหมด</span>
                             <svg x-show="perPage === 'all'" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                         </div>
@@ -578,7 +578,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
             </div>
         </div>
 
-        <!-- Right: Status Filter Pills (Scrollable on mobile) -->
+        <?php /* Right: Status Filter Pills (Scrollable on mobile) */ ?>
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 -mx-1 px-1 w-full md:w-auto shrink-0 no-scrollbar touch-pan-y overscroll-x-contain">
             <button type="button" @click="setStatusFilter('all')" 
                     :class="{ 'bg-slate-800 dark:bg-slate-700 text-white font-semibold shadow-sm': statusFilter === 'all', 'bg-slate-50 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08]': statusFilter !== 'all' }"
@@ -613,9 +613,9 @@ if (window.Alpine && typeof Alpine.data === 'function') {
         </div>
     </div>
 
-    <!-- Main Projects List (Hierarchical Structure) -->
+    <?php /* Main Projects List (Hierarchical Structure) */ ?>
     <div id="projects-container" class="space-y-4">
-        <!-- Empty state when search or filter yields no results -->
+        <?php /* Empty state when search or filter yields no results */ ?>
         <div x-show="filteredProjects.length === 0" x-cloak style="display: none;" class="bg-white p-12 text-center rounded-2xl border border-slate-200 shadow-sm">
             <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
@@ -635,7 +635,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                  x-show="isProjectVisible(<?= $p['id'] ?>)" 
                  style="<?= $isInitiallyVisible ? '' : 'display: none;' ?>"
                  x-data="{ expanded: true }">
-                <!-- Main Project Bar -->
+                <?php /* Main Project Bar */ ?>
                 <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-white/[0.06]">
                     <div class="flex items-start gap-3 sm:gap-4">
                         <button type="button" @click="expanded = !expanded" class="mt-1 p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0" title="ย่อ/ขยายกิจกรรมหลัก">
@@ -680,7 +680,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                         </div>
                     </div>
 
-                    <!-- Right KPIs for Main Project (Clean Responsive Grid & Alignment) -->
+                    <?php /* Right KPIs for Main Project (Clean Responsive Grid & Alignment) */ ?>
                     <?php
                         $cardStatus = $p['status'] ?? 'not_started';
                         $cardStBadge = match($cardStatus) {
@@ -712,7 +712,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                         };
                     ?>
                     <div class="pt-3 border-t border-slate-100 dark:border-white/[0.06] lg:border-t-0 lg:pt-0 grid grid-cols-2 sm:flex sm:items-center gap-2.5 sm:gap-6 lg:justify-end w-full lg:w-auto lg:shrink-0">
-                        <!-- สถานะโครงการหลัก (Right Section) -->
+                        <?php /* สถานะโครงการหลัก (Right Section) */ ?>
                         <div class="p-2.5 sm:p-0 rounded-xl sm:rounded-none bg-slate-50/70 dark:bg-white/[0.02] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/60 dark:border-white/[0.05] sm:border-0 flex flex-col justify-center sm:items-end shrink-0 min-w-fit">
                             <div class="text-[11px] sm:text-xs text-slate-400 dark:text-slate-400 mb-1 whitespace-nowrap">สถานะ</div>
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border shadow-2xs shrink-0 whitespace-nowrap <?= $cardStBadge['class'] ?>" title="สถานะภาพรวมโครงการหลัก">
@@ -721,13 +721,13 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                             </span>
                         </div>
 
-                        <!-- งบประมาณรวม -->
+                        <?php /* งบประมาณรวม */ ?>
                         <div class="text-left sm:text-right p-2.5 sm:p-0 rounded-xl sm:rounded-none bg-slate-50/70 dark:bg-white/[0.02] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/60 dark:border-white/[0.05] sm:border-0">
                             <div class="text-[11px] sm:text-xs text-slate-400 dark:text-slate-400 mb-0.5">งบประมาณรวม</div>
                             <?= \App\Core\Helper::moneyDisplay($p['budget'], 'table', 'right') ?>
                         </div>
 
-                        <!-- Progress indicator -->
+                        <?php /* Progress indicator */ ?>
                         <?php $pTier = \App\Services\ProgressService::getProgressTier((float)$p['progress'], $p['status'] ?? null); ?>
                         <div class="col-span-2 sm:col-span-1 p-2.5 sm:p-0 rounded-xl sm:rounded-none bg-slate-50/70 dark:bg-white/[0.02] sm:bg-transparent sm:dark:bg-transparent border border-slate-200/60 dark:border-white/[0.05] sm:border-0 flex flex-col justify-center sm:w-36">
                             <div class="flex items-center justify-between text-[11px] sm:text-xs mb-1">
@@ -739,7 +739,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                             </div>
                         </div>
 
-                        <!-- View detail button -->
+                        <?php /* View detail button */ ?>
                         <a href="<?= \App\Core\Router::url("/projects/{$p['id']}") ?>" 
                            class="col-span-2 sm:col-span-1 py-2 sm:p-2 rounded-xl text-xs sm:text-sm font-semibold sm:font-normal flex items-center justify-center gap-1.5 text-emerald-700 sm:text-slate-400 bg-emerald-50 sm:bg-transparent dark:bg-emerald-950/30 sm:dark:bg-transparent hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/50 transition-colors shrink-0" 
                            title="ดูรายละเอียดโครงการ">
@@ -749,7 +749,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                     </div>
                 </div>
 
-                <!-- Sub-projects accordion table -->
+                <?php /* Sub-projects accordion table */ ?>
                 <div x-show="expanded" class="bg-slate-50/70 dark:bg-[#101217] border-t border-slate-100 dark:border-white/[0.06] p-4 sm:p-5">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3.5 flex items-center justify-between">
                         <span class="flex items-center gap-1.5">
@@ -823,9 +823,9 @@ if (window.Alpine && typeof Alpine.data === 'function') {
         <?php endforeach; ?>
     </div>
 
-    <!-- Pagination & Summary Footer Card -->
+    <?php /* Pagination & Summary Footer Card */ ?>
     <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-        <!-- Left: Showing X to Y of Z & Budget totals -->
+        <?php /* Left: Showing X to Y of Z & Budget totals */ ?>
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
             <div>
                 <template x-if="filteredProjects.length > 0">
@@ -850,10 +850,10 @@ if (window.Alpine && typeof Alpine.data === 'function') {
             </div>
         </div>
 
-        <!-- Right: Pagination Buttons -->
+        <?php /* Right: Pagination Buttons */ ?>
         <template x-if="totalPages > 1 && perPage !== 'all'">
             <div class="flex items-center gap-1.5">
-                <!-- First Page Button -->
+                <?php /* First Page Button */ ?>
                 <button type="button" 
                         @click="setPage(1)" 
                         :disabled="currentPage === 1"
@@ -862,7 +862,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" /></svg>
                 </button>
 
-                <!-- Prev Button -->
+                <?php /* Prev Button */ ?>
                 <button type="button" 
                         aria-label="หน้าก่อนหน้า"
                         @click="prevPage()"
@@ -872,7 +872,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                     <span class="hidden sm:inline">ก่อนหน้า</span>
                 </button>
 
-                <!-- Page Numbers -->
+                <?php /* Page Numbers */ ?>
                 <div class="flex items-center gap-1">
                     <template x-for="(p, i) in visiblePages" :key="i">
                         <div>
@@ -891,7 +891,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                     </template>
                 </div>
 
-                <!-- Next Button -->
+                <?php /* Next Button */ ?>
                 <button type="button" 
                         aria-label="หน้าถัดไป"
                         @click="nextPage()"
@@ -901,7 +901,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                 </button>
 
-                <!-- Last Page Button -->
+                <?php /* Last Page Button */ ?>
                 <button type="button" 
                         @click="setPage(totalPages)" 
                         :disabled="currentPage === totalPages"
@@ -913,7 +913,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
         </template>
     </div>
 
-    <!-- Modal: Create Main Project -->
+    <?php /* Modal: Create Main Project */ ?>
     <?php if (\App\Core\Auth::canManageParentProjects()): ?>
     <template x-teleport="body">
         <div x-show="createModal" x-cloak data-teleport-modal="true" style="display: none;" @click.self="createModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 modal-backdrop-smooth overflow-y-auto">
@@ -929,41 +929,11 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                 </div>
 
                 <form action="<?= \App\Core\Router::url('/projects') ?>" method="POST" 
-                      @submit="
-                        const cat = $el.querySelector('input[name=category_id]')?.value;
-                        const resp = $el.querySelector('input[name=responsible_person]')?.value;
-                        const start = $el.querySelector('input[name=start_date]')?.value;
-                        const end = $el.querySelector('input[name=end_date]')?.value;
-                        if (!cat) {
-                            window.notify.warning('กรุณาเลือกประเภทโครงการ');
-                            $event.preventDefault();
-                            return false;
-                        }
-                        if (!resp || !resp.trim()) {
-                            window.notify.warning('กรุณาระบุชื่อผู้รับผิดชอบโครงการ');
-                            $event.preventDefault();
-                            return false;
-                        }
-                        if (!start) {
-                            window.notify.warning('กรุณาเลือกวันที่เริ่มต้นโครงการ');
-                            $event.preventDefault();
-                            return false;
-                        }
-                        if (!end) {
-                            window.notify.warning('กรุณาเลือกวันที่สิ้นสุดโครงการ');
-                            $event.preventDefault();
-                            return false;
-                        }
-                        if (start > end) {
-                            window.notify.warning('วันที่สิ้นสุดโครงการต้องไม่น้อยกว่าวันที่เริ่มต้น');
-                            $event.preventDefault();
-                            return false;
-                        }
-                      "
+                      @submit="$guard($event, !$val($el, 'category_id'), 'กรุณาเลือกประเภทโครงการ', !$val($el, 'responsible_person').trim(), 'กรุณาระบุชื่อผู้รับผิดชอบโครงการ', !$val($el, 'start_date'), 'กรุณาเลือกวันที่เริ่มต้นโครงการ', !$val($el, 'end_date'), 'กรุณาเลือกวันที่สิ้นสุดโครงการ', $val($el, 'start_date') > $val($el, 'end_date'), 'วันที่สิ้นสุดโครงการต้องไม่น้อยกว่าวันที่เริ่มต้น')"
                       class="flex flex-col flex-1 min-h-0 overflow-hidden">
                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
-                    <!-- Scrollable Form Fields -->
+                    <?php /* Scrollable Form Fields */ ?>
                     <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1000,16 +970,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                                     $defaultFyName = 'ปี ' . $fiscalYears[0]['year'];
                                 }
                             ?>
-                            <div class="relative" x-data="{
-                                open: false,
-                                val: '<?= $defaultFyId ?>',
-                                label: '<?= htmlspecialchars($defaultFyName) ?>',
-                                select(id, name) {
-                                    this.val = id;
-                                    this.label = name;
-                                    this.open = false;
-                                }
-                            }" @click.outside="open = false">
+                            <div class="relative" x-data="simpleSelect('<?= $defaultFyId ?>', '<?= htmlspecialchars($defaultFyName) ?>')" @click.outside="open = false">
                                 <input type="hidden" name="fiscal_year_id" :value="val">
                                 <button type="button" 
                                         @click="open = !open" 
@@ -1051,16 +1012,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                                     $defaultCatName = $categories[0]['name'];
                                 }
                             ?>
-                            <div class="relative" x-data="{
-                                open: false,
-                                val: '<?= $defaultCatId ?>',
-                                label: '<?= htmlspecialchars(addslashes($defaultCatName)) ?>',
-                                select(id, name) {
-                                    this.val = id;
-                                    this.label = name;
-                                    this.open = false;
-                                }
-                            }" @click.outside="open = false">
+                            <div class="relative" x-data="simpleSelect('<?= $defaultCatId ?>', '<?= htmlspecialchars(addslashes($defaultCatName)) ?>')" @click.outside="open = false">
                                 <input type="hidden" name="category_id" :value="val">
                                 <button type="button" 
                                         @click="open = !open" 
@@ -1157,7 +1109,7 @@ if (window.Alpine && typeof Alpine.data === 'function') {
                         </div>
                     </div>
 
-                    <!-- Sticky Modal Footer -->
+                    <?php /* Sticky Modal Footer */ ?>
                     <div class="p-4 sm:px-6 sm:py-3.5 border-t border-slate-100 dark:border-white/10 flex items-center justify-end gap-3 flex-shrink-0 bg-slate-50/70 dark:bg-white/[0.02]">
                         <button type="button" @click="createModal = false" class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl transition-colors cursor-pointer">
                             ยกเลิก

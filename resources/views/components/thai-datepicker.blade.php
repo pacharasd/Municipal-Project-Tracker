@@ -57,7 +57,7 @@ $configJson = json_encode([
          @click.outside="open = false"
          <?= !empty($xModel) ? "@date-selected=\"{$xModel} = \$event.detail.value\"" : "" ?>>
         
-        <!-- Hidden input for standard YYYY-MM-DD form submission -->
+        <?php /* Hidden input for standard YYYY-MM-DD form submission */ ?>
         <input type="hidden" 
                id="<?= htmlspecialchars($id) ?>" 
                name="<?= htmlspecialchars($name) ?>" 
@@ -66,7 +66,7 @@ $configJson = json_encode([
                <?php if ($required): ?> required <?php endif; ?>
                <?php if ($disabled): ?> disabled <?php endif; ?>>
 
-        <!-- Clickable Input trigger button -->
+        <?php /* Clickable Input trigger button */ ?>
         <button type="button" 
                 @click="toggle()"
                 <?php if ($disabled): ?> disabled <?php endif; ?>
@@ -81,7 +81,7 @@ $configJson = json_encode([
             </svg>
         </button>
 
-        <!-- Dropdown Calendar Panel (Buddhist Era พ.ศ.) -->
+        <?php /* Dropdown Calendar Panel (Buddhist Era พ.ศ.) */ ?>
         <div x-show="open" 
              x-cloak
              x-ref="calendarDropdown"
@@ -100,7 +100,7 @@ $configJson = json_encode([
              class="absolute z-50 w-72 max-w-[calc(100vw-2rem)] bg-white dark:bg-[#1f222e] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-3.5 select-none"
              style="display: none;">
             
-            <!-- Calendar Navigation Header -->
+            <?php /* Calendar Navigation Header */ ?>
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-white/10">
                 <div class="flex items-center gap-0.5">
                     <button type="button" @click="prevYear()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer" title="ปีก่อนหน้า (พ.ศ.)">
@@ -111,7 +111,7 @@ $configJson = json_encode([
                     </button>
                 </div>
                 
-                <!-- Month & Thai Year Display (พ.ศ.) -->
+                <?php /* Month & Thai Year Display (พ.ศ.) */ ?>
                 <div class="text-xs font-bold text-slate-800 dark:text-white font-heading" x-text="monthLabel"></div>
                 
                 <div class="flex items-center gap-0.5">
@@ -124,7 +124,7 @@ $configJson = json_encode([
                 </div>
             </div>
 
-            <!-- Days of Week (Thai short names) -->
+            <?php /* Days of Week (Thai short names) */ ?>
             <div class="grid grid-cols-7 gap-1 mb-1 text-center">
                 <template x-for="(day, dIdx) in shortDays" :key="dIdx">
                     <div class="text-[11px] font-semibold py-1" 
@@ -133,7 +133,7 @@ $configJson = json_encode([
                 </template>
             </div>
 
-            <!-- Calendar Days Grid -->
+            <?php /* Calendar Days Grid */ ?>
             <div class="grid grid-cols-7 gap-1 text-center">
                 <template x-for="(item, index) in days" :key="item.dateStr || (item.day + '-' + index)">
                     <div>
@@ -158,7 +158,7 @@ $configJson = json_encode([
                 </template>
             </div>
 
-            <!-- Footer: Clear & Today Shortcuts -->
+            <?php /* Footer: Clear & Today Shortcuts */ ?>
             <div class="mt-3 pt-2 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-xs">
                 <button type="button" @click="clear()" class="text-slate-400 hover:text-rose-500 transition cursor-pointer font-medium px-1 py-0.5 rounded">ล้างค่า</button>
                 <button type="button" @click="selectToday()" class="text-emerald-600 dark:text-emerald-400 hover:underline transition cursor-pointer font-semibold px-1 py-0.5 rounded">วันนี้</button>

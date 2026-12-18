@@ -25,9 +25,12 @@ foreach ($users as $u) {
 }
 ?>
 
-<div class="space-y-6 max-w-7xl mx-auto pb-12" x-data="{ 
-    allUsers: <?= htmlspecialchars(json_encode($users, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>,
-    rolesList: <?= htmlspecialchars(json_encode($roles, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>,
+<script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Alpine CSP build: components with methods/getters must be registered, not written inline in x-data
+    function register() { Alpine.data('usersPage', function () { return { 
+    allUsers: <?= json_encode($users, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+    rolesList: <?= json_encode($roles, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
     searchQuery: '', 
     selectedRole: '',
     currentPage: 1,
@@ -42,7 +45,7 @@ foreach ($users as $u) {
     currentUserId: <?= (int)$currentUserId ?>,
     editUser: { id: '', name: '', full_name: '', email: '', position: '', phone: '', role_id: '' },
 
-    // Password Management State
+    // Credential Field State
     createPassword: '',
     createShowPassword: false,
     copiedPassword: false,
@@ -74,7 +77,7 @@ foreach ($users as $u) {
         this.$nextTick(() => { if (window.lucide) lucide.createIcons(); });
     },
 
-    // Password Security & Strength Helpers (NIST SP 800-63B / OWASP)
+    // Strength Meter Helpers (NIST SP 800-63B / OWASP)
     calculateStrength(pwd) {
         if (!pwd) return 0;
         let score = 0;
@@ -127,7 +130,7 @@ foreach ($users as $u) {
         const array = new Uint8Array(10);
         window.crypto.getRandomValues(array);
         
-        // Guarantee at least one from each character class
+        // Guarantee at least one character per class
         result += uppercase[array[0] % uppercase.length];
         result += lowercase[array[1] % lowercase.length];
         result += numbers[array[2] % numbers.length];
@@ -252,9 +255,13 @@ foreach ($users as $u) {
             default: return 'bg-gradient-to-tr from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-500/25';
         }
     }
-}">
+}; }); }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
+<div class="space-y-6 max-w-7xl mx-auto pb-12" x-data="usersPage">
 
-    <!-- Breadcrumb & Header Title -->
+    <?php /* Breadcrumb & Header Title */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1.5 font-medium">
@@ -286,9 +293,9 @@ foreach ($users as $u) {
         </div>
     </div>
 
-    <!-- 4 Summary KPI Metric Cards -->
+    <?php /* 4 Summary KPI Metric Cards */ ?>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Card 1: Total Users -->
+        <?php /* Card 1: Total Users */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-emerald-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">ผู้ใช้งานทั้งหมด</span>
@@ -305,7 +312,7 @@ foreach ($users as $u) {
             </p>
         </div>
 
-        <!-- Card 2: Administrators -->
+        <?php /* Card 2: Administrators */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-purple-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">ผู้ดูแลระบบสูงสุด</span>
@@ -322,7 +329,7 @@ foreach ($users as $u) {
             </p>
         </div>
 
-        <!-- Card 3: Executives -->
+        <?php /* Card 3: Executives */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-blue-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">ผู้บริหารเทศบาล</span>
@@ -339,7 +346,7 @@ foreach ($users as $u) {
             </p>
         </div>
 
-        <!-- Card 4: Officers / Staff -->
+        <?php /* Card 4: Officers / Staff */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-teal-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">เจ้าหน้าที่ / ผู้ดูแลโครงการ</span>
@@ -357,20 +364,20 @@ foreach ($users as $u) {
         </div>
     </div>
 
-    <!-- Search & Control Toolbar -->
+    <?php /* Search & Control Toolbar */ ?>
     <div class="bg-white dark:bg-[#181a20] rounded-2xl p-4 border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
-            <!-- Search Keyword -->
+            <?php /* Search Keyword */ ?>
             <div class="relative flex-1 max-w-md">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input type="text" x-model="searchQuery" @input="currentPage = 1; $nextTick(() => { if (window.lucide) lucide.createIcons(); });" placeholder="ค้นหาชื่อ, ตำแหน่ง, บทบาท..."
+                <input type="text" x-model="searchQuery" @input="$do(currentPage = 1, $icons())" placeholder="ค้นหาชื่อ, ตำแหน่ง, บทบาท..."
                        class="w-full pl-9 pr-8 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition-colors shadow-2xs">
-                <button type="button" x-show="searchQuery" @click="searchQuery = ''; currentPage = 1; $nextTick(() => { if (window.lucide) lucide.createIcons(); });" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
+                <button type="button" x-show="searchQuery" @click="$do(searchQuery = '', currentPage = 1, $icons())" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
 
-            <!-- Role Filter Dropdown -->
+            <?php /* Role Filter Dropdown */ ?>
             <div class="relative shrink-0" @click.outside="openRoleFilter = false">
                 <button type="button" 
                         @click="openRoleFilter = !openRoleFilter" 
@@ -394,7 +401,7 @@ foreach ($users as $u) {
                      x-transition:leave-end="opacity-0 scale-95"
                      class="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-52 bg-white dark:bg-[#181c26] rounded-2xl shadow-xl border border-slate-200 dark:border-white/10 py-1 z-30" 
                      style="display: none;">
-                    <div @click="selectedRole = ''; currentPage = 1; openRoleFilter = false; $nextTick(() => { if (window.lucide) lucide.createIcons(); });"
+                    <div @click="$do(selectedRole = '', currentPage = 1, openRoleFilter = false, $icons())"
                          class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
                          :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': !selectedRole }">
                         <span>-- ทุกบทบาท --</span>
@@ -403,11 +410,11 @@ foreach ($users as $u) {
                         </svg>
                     </div>
                     <template x-for="r in rolesList" :key="r.id">
-                        <div @click="selectedRole = r.id; currentPage = 1; openRoleFilter = false; $nextTick(() => { if (window.lucide) lucide.createIcons(); });"
+                        <div @click="$do(selectedRole = r.id, currentPage = 1, openRoleFilter = false, $icons())"
                              class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': String(selectedRole) === String(r.id) }">
+                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': $str(selectedRole) === $str(r.id) }">
                             <span x-text="r.display_name"></span>
-                            <svg x-show="String(selectedRole) === String(r.id)" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg x-show="$str(selectedRole) === $str(r.id)" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                             </svg>
                         </div>
@@ -416,7 +423,7 @@ foreach ($users as $u) {
             </div>
         </div>
         
-        <!-- Per Page Selector & Counter -->
+        <?php /* Per Page Selector & Counter */ ?>
         <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400 justify-between md:justify-end shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-white/5">
             <div class="relative" @click.outside="openPerPage = false">
                 <div class="flex items-center gap-1.5">
@@ -441,11 +448,11 @@ foreach ($users as $u) {
                      class="absolute right-0 mt-1.5 w-32 bg-white dark:bg-[#181c26] rounded-xl shadow-xl border border-slate-200 dark:border-white/10 py-1 z-30" 
                      style="display: none;">
                     <template x-for="opt in [{val: 10, label: '10 บัญชี'}, {val: 20, label: '20 บัญชี'}, {val: 50, label: '50 บัญชี'}, {val: 'all', label: 'ทั้งหมด'}]" :key="opt.val">
-                        <div @click="perPage = opt.val; currentPage = 1; openPerPage = false; $nextTick(() => { if (window.lucide) lucide.createIcons(); });"
+                        <div @click="$do(perPage = opt.val, currentPage = 1, openPerPage = false, $icons())"
                              class="px-3 py-2 text-xs text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 cursor-pointer flex items-center justify-between transition-colors"
-                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': String(perPage) === String(opt.val) }">
+                             :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 !text-emerald-700 dark:!text-emerald-300 font-bold': $str(perPage) === $str(opt.val) }">
                             <span x-text="opt.label"></span>
-                            <svg x-show="String(perPage) === String(opt.val)" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg x-show="$str(perPage) === $str(opt.val)" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                             </svg>
                         </div>
@@ -458,7 +465,7 @@ foreach ($users as $u) {
         </div>
     </div>
 
-    <!-- MODE 1: Mobile User Cards (Shown on mobile screens < 768px, perfect for 390px viewport) -->
+    <?php /* MODE 1: Mobile User Cards (Shown on mobile screens < 768px, perfect for 390px viewport) */ ?>
     <div class="block md:hidden space-y-3">
         <template x-if="paginatedUsers.length === 0">
             <div class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/10 p-8 text-center text-slate-400 dark:text-slate-500">
@@ -469,7 +476,7 @@ foreach ($users as $u) {
 
         <template x-for="(u, idx) in paginatedUsers" :key="u.id">
             <div class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-sm hover:shadow-md transition-all space-y-3">
-                <!-- Card Header: Avatar, Name, Email, Role -->
+                <?php /* Card Header: Avatar, Name, Email, Role */ ?>
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ring-2 ring-white dark:ring-white/10 shadow-xs"
@@ -481,7 +488,7 @@ foreach ($users as $u) {
                         <div class="min-w-0">
                             <div class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5 truncate">
                                 <span class="truncate" x-text="u.name"></span>
-                                <template x-if="parseInt(u.id) === currentUserId">
+                                <template x-if="$int(u.id) === currentUserId">
                                     <span class="text-[10px] px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded font-normal shrink-0">คุณ</span>
                                 </template>
                             </div>
@@ -491,20 +498,20 @@ foreach ($users as $u) {
                         </div>
                     </div>
 
-                    <!-- Role Badge -->
+                    <?php /* Role Badge */ ?>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0"
                           :class="getRoleBadgeClass(u.role_name)"
                           x-text="u.role_label || 'เจ้าหน้าที่'">
                     </span>
                 </div>
 
-                <!-- Info Details: Position -->
+                <?php /* Info Details: Position */ ?>
                 <div class="py-2 px-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.05] flex items-center justify-between text-xs">
                     <span class="text-slate-400 text-[11px] font-medium">ตำแหน่ง / สังกัด:</span>
                     <span class="font-semibold text-slate-800 dark:text-slate-200 truncate" x-text="u.position || 'เจ้าหน้าที่'"></span>
                 </div>
 
-                <!-- Bottom Status & Actions -->
+                <?php /* Bottom Status & Actions */ ?>
                 <div class="flex items-center justify-between pt-1">
                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -517,7 +524,7 @@ foreach ($users as $u) {
                             <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                             <span>แก้ไข</span>
                         </button>
-                        <template x-if="parseInt(u.id) !== currentUserId">
+                        <template x-if="$int(u.id) !== currentUserId">
                             <form :action="'<?= Router::url('/users/') ?>' + u.id + '/delete'" method="POST" 
                                   :data-confirm="'ยืนยันการลบผู้ใช้ ' + u.name + ' ออกจากระบบ? ข้อมูลจะไม่สามารถกู้คืนได้'">
                                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
@@ -534,7 +541,7 @@ foreach ($users as $u) {
         </template>
     </div>
 
-    <!-- MODE 2: Desktop Users Table (Shown on screens >= 768px) -->
+    <?php /* MODE 2: Desktop Users Table (Shown on screens >= 768px) */ ?>
     <div class="hidden md:block bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -572,7 +579,7 @@ foreach ($users as $u) {
                                     <div>
                                         <div class="font-medium text-slate-900 dark:text-white flex items-center gap-1.5">
                                             <span x-text="u.name"></span>
-                                            <template x-if="parseInt(u.id) === currentUserId">
+                                            <template x-if="$int(u.id) === currentUserId">
                                                 <span class="text-[10px] px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded font-normal">คุณ</span>
                                             </template>
                                         </div>
@@ -603,7 +610,7 @@ foreach ($users as $u) {
                                             class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition cursor-pointer" title="แก้ไขข้อมูล">
                                         <i data-lucide="edit-3" class="w-4 h-4"></i>
                                     </button>
-                                    <template x-if="parseInt(u.id) !== currentUserId">
+                                    <template x-if="$int(u.id) !== currentUserId">
                                         <form :action="'<?= Router::url('/users/') ?>' + u.id + '/delete'" method="POST" 
                                               :data-confirm="'ยืนยันการลบผู้ใช้ ' + u.name + ' ออกจากระบบ? ข้อมูลจะไม่สามารถกู้คืนได้'">
                                             <input type="hidden" name="_token" value="<?= $csrfToken ?>">
@@ -622,7 +629,7 @@ foreach ($users as $u) {
         </div>
     </div>
 
-    <!-- Pagination Bar (Responsive for both Mobile & Desktop) -->
+    <?php /* Pagination Bar (Responsive for both Mobile & Desktop) */ ?>
     <div class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/10 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
         <div>
             <template x-if="filteredUsers.length > 0">
@@ -635,23 +642,23 @@ foreach ($users as $u) {
             </template>
         </div>
 
-        <!-- Page Navigation Buttons -->
+        <?php /* Page Navigation Buttons */ ?>
         <template x-if="totalPages > 1 && perPage !== 'all'">
             <div class="flex items-center gap-1">
-                <!-- First Page -->
+                <?php /* First Page */ ?>
                 <button type="button" @click="setPage(1)" :disabled="currentPage === 1"
                         class="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer" title="หน้าแรก">
                     <i data-lucide="chevrons-left" class="w-3.5 h-3.5"></i>
                 </button>
 
-                <!-- Prev Page -->
+                <?php /* Prev Page */ ?>
                 <button type="button" @click="prevPage()" :disabled="currentPage === 1"
                         class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1 text-xs">
                     <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">ก่อนหน้า</span>
                 </button>
 
-                <!-- Page Numbers -->
+                <?php /* Page Numbers */ ?>
                 <div class="flex items-center gap-1">
                     <template x-for="(p, i) in visiblePages" :key="i">
                         <div>
@@ -670,14 +677,14 @@ foreach ($users as $u) {
                     </template>
                 </div>
 
-                <!-- Next Page -->
+                <?php /* Next Page */ ?>
                 <button type="button" @click="nextPage()" :disabled="currentPage === totalPages"
                         class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1 text-xs">
                     <span class="hidden sm:inline">ถัดไป</span>
                     <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                 </button>
 
-                <!-- Last Page -->
+                <?php /* Last Page */ ?>
                 <button type="button" @click="setPage(totalPages)" :disabled="currentPage === totalPages"
                         class="p-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.08] disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer" title="หน้าสุดท้าย">
                     <i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i>
@@ -686,7 +693,7 @@ foreach ($users as $u) {
         </template>
     </div>
 
-    <!-- Create User Modal -->
+    <?php /* Create User Modal */ ?>
     <template x-teleport="body">
     <div x-show="createModal" 
          x-cloak 
@@ -723,7 +730,7 @@ foreach ($users as $u) {
             </div>
 
             <form action="<?= Router::url('/users') ?>" method="POST" 
-                  @submit="if(!createRoleId) { window.notify.warning('กรุณาเลือกบทบาท / สิทธิ์การใช้งาน'); $event.preventDefault(); return false; }"
+                  @submit="$guard($event, !createRoleId, 'กรุณาเลือกบทบาท / สิทธิ์การใช้งาน')"
                   class="p-5 sm:p-6 space-y-4 rounded-b-3xl">
                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
@@ -776,9 +783,9 @@ foreach ($users as $u) {
                                    placeholder="กรอกรหัสผ่านสำหรับผู้ใช้งานใหม่"
                                    class="w-full pl-10 pr-20 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white font-mono transition-colors">
                             
-                            <!-- Action Buttons (Copy & Toggle Visibility) -->
+                            <?php /* Action Buttons (Copy & Toggle Visibility) */ ?>
                             <div class="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-                                <!-- Copy button -->
+                                <?php /* Copy button */ ?>
                                 <button type="button" 
                                         x-show="createPassword.length > 0"
                                         x-cloak
@@ -790,9 +797,9 @@ foreach ($users as $u) {
                                     <i x-show="copiedPassword" x-cloak data-lucide="check" class="w-3.5 h-3.5 text-emerald-500"></i>
                                 </button>
 
-                                <!-- Show/Hide Toggle -->
+                                <?php /* Show/Hide Toggle */ ?>
                                 <button type="button" 
-                                        @click="createShowPassword = !createShowPassword; $nextTick(() => { if(window.lucide) lucide.createIcons(); })" 
+                                        @click="$do(createShowPassword = !createShowPassword, $icons())" 
                                         class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 transition cursor-pointer"
                                         :title="createShowPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                                         :aria-label="createShowPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
@@ -802,7 +809,7 @@ foreach ($users as $u) {
                                 </button>
                             </div>
                         </div>
-                        <!-- Password Strength Meter -->
+                        <?php /* Password Strength Meter */ ?>
                         <div class="mt-1.5" x-show="createPassword.length > 0">
                             <div class="flex items-center justify-between mb-1 text-[10px]">
                                 <span class="text-slate-400 font-sans">ระดับความปลอดภัย:</span>
@@ -847,7 +854,7 @@ foreach ($users as $u) {
                             </svg>
                         </button>
 
-                        <!-- Custom Dropdown Menu -->
+                        <?php /* Custom Dropdown Menu */ ?>
                         <div x-show="createRoleOpen" 
                              x-cloak
                              x-transition:enter="transition ease-out duration-150"
@@ -859,9 +866,9 @@ foreach ($users as $u) {
                              class="absolute left-0 right-0 z-50 mt-1.5 bg-white dark:bg-[#181c26] rounded-2xl shadow-xl border border-slate-200 dark:border-white/10 p-1.5" 
                              style="display: none;">
                             <template x-for="r in rolesList" :key="r.id">
-                                <div @click="createRoleId = r.id; createRoleOpen = false"
+                                <div @click="$do(createRoleId = r.id, createRoleOpen = false)"
                                      class="p-2.5 rounded-xl cursor-pointer transition-all flex items-start justify-between gap-3 text-left group hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
-                                     :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 border border-emerald-200/60 dark:border-emerald-500/30': String(createRoleId) === String(r.id) }">
+                                     :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 border border-emerald-200/60 dark:border-emerald-500/30': $str(createRoleId) === $str(r.id) }">
                                     <div class="flex items-start gap-2.5 min-w-0">
                                         <div class="p-1.5 rounded-lg shrink-0 mt-0.5"
                                              :class="r.name === 'admin' ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-300' : (r.name === 'executive' ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300' : 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300')">
@@ -888,7 +895,7 @@ foreach ($users as $u) {
                                                  x-text="r.description"></div>
                                         </div>
                                     </div>
-                                    <svg x-show="String(createRoleId) === String(r.id)" 
+                                    <svg x-show="$str(createRoleId) === $str(r.id)" 
                                          class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" 
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
@@ -914,7 +921,7 @@ foreach ($users as $u) {
     </div>
     </template>
 
-    <!-- Edit User Modal -->
+    <?php /* Edit User Modal */ ?>
     <template x-teleport="body">
     <div x-show="editModal" 
          x-cloak 
@@ -951,7 +958,7 @@ foreach ($users as $u) {
             </div>
 
             <form :action="'<?= Router::url('/users/') ?>' + editUser.id + '/update'" method="POST" 
-                  @submit="if(!editUser.role_id) { window.notify.warning('กรุณาเลือกบทบาท / สิทธิ์การใช้งาน'); $event.preventDefault(); return false; }"
+                  @submit="$guard($event, !editUser.role_id, 'กรุณาเลือกบทบาท / สิทธิ์การใช้งาน')"
                   class="p-5 sm:p-6 space-y-4 rounded-b-3xl">
                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
@@ -989,7 +996,7 @@ foreach ($users as $u) {
                             <button type="button" 
                                     x-show="editPassword.length > 0"
                                     x-cloak
-                                    @click="editPassword = ''; editShowPassword = false; $nextTick(() => { if(window.lucide) lucide.createIcons(); })"
+                                    @click="$do(editPassword = '', editShowPassword = false, $icons())"
                                     class="text-[11px] text-rose-500 hover:underline cursor-pointer">
                                 ล้างค่า
                             </button>
@@ -1003,9 +1010,9 @@ foreach ($users as $u) {
                                    placeholder="•••••••• (เว้นว่างหากไม่เปลี่ยน)"
                                    class="w-full pl-10 pr-10 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white font-mono transition-colors">
                             
-                            <!-- Show/Hide Toggle -->
+                            <?php /* Show/Hide Toggle */ ?>
                             <button type="button" 
-                                    @click="editShowPassword = !editShowPassword; $nextTick(() => { if(window.lucide) lucide.createIcons(); })" 
+                                    @click="$do(editShowPassword = !editShowPassword, $icons())" 
                                     class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10 transition cursor-pointer absolute right-1.5 top-1/2 -translate-y-1/2"
                                     :title="editShowPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                                     :aria-label="editShowPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
@@ -1014,7 +1021,7 @@ foreach ($users as $u) {
                                 <i x-show="editShowPassword" x-cloak data-lucide="eye-off" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
-                        <!-- Password Strength Meter when typing in Edit Modal -->
+                        <?php /* Password Strength Meter when typing in Edit Modal */ ?>
                         <div class="mt-1.5" x-show="editPassword.length > 0">
                             <div class="flex items-center justify-between mb-1 text-[10px]">
                                 <span class="text-slate-400 font-sans">ระดับความปลอดภัย:</span>
@@ -1056,7 +1063,7 @@ foreach ($users as $u) {
                             </svg>
                         </button>
 
-                        <!-- Custom Dropdown Menu -->
+                        <?php /* Custom Dropdown Menu */ ?>
                         <div x-show="editRoleOpen" 
                              x-cloak
                              x-transition:enter="transition ease-out duration-150"
@@ -1068,9 +1075,9 @@ foreach ($users as $u) {
                              class="absolute left-0 right-0 z-50 mt-1.5 bg-white dark:bg-[#181c26] rounded-2xl shadow-xl border border-slate-200 dark:border-white/10 p-1.5" 
                              style="display: none;">
                             <template x-for="r in rolesList" :key="r.id">
-                                <div @click="editUser.role_id = r.id; editRoleOpen = false"
+                                <div @click="$do(editUser.role_id = r.id, editRoleOpen = false)"
                                      class="p-2.5 rounded-xl cursor-pointer transition-all flex items-start justify-between gap-3 text-left group hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
-                                     :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 border border-emerald-200/60 dark:border-emerald-500/30': String(editUser.role_id) === String(r.id) }">
+                                     :class="{ 'bg-emerald-50/80 dark:bg-emerald-500/20 border border-emerald-200/60 dark:border-emerald-500/30': $str(editUser.role_id) === $str(r.id) }">
                                     <div class="flex items-start gap-2.5 min-w-0">
                                         <div class="p-1.5 rounded-lg shrink-0 mt-0.5"
                                              :class="r.name === 'admin' ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-300' : (r.name === 'executive' ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300' : 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300')">
@@ -1097,7 +1104,7 @@ foreach ($users as $u) {
                                                  x-text="r.description"></div>
                                         </div>
                                     </div>
-                                    <svg x-show="String(editUser.role_id) === String(r.id)" 
+                                    <svg x-show="$str(editUser.role_id) === $str(r.id)" 
                                          class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" 
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>

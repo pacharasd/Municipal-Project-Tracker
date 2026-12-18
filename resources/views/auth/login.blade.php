@@ -15,7 +15,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
     <link rel="icon" type="image/webp" href="<?= Router::url('/images/mobile-logo.webp') ?>">
     <meta name="color-scheme" id="meta-color-scheme" content="light">
     
-    <!-- Browser DevTools / Web-Vitals Suppression Guard -->
+    <?php /* Browser DevTools / Web-Vitals Suppression Guard */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             function isDevToolsError(err) {
@@ -60,7 +60,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
         })();
     </script>
 
-    <!-- Theme Detection & Anti-Flicker Script (Standard 3-State Tailwind Pattern: Light / Dark / System) -->
+    <?php /* Theme Detection & Anti-Flicker Script (Standard 3-State Tailwind Pattern: Light / Dark / System) */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             try {
@@ -85,17 +85,14 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
         })();
     </script>
 
-    <!-- Google Fonts: Prompt & Sarabun -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
 
-    <!-- Alpine.js & Lucide Icons (Self-Hosted Offline-First) -->
-    <!-- defer: no longer blocks the first paint; icons are created on DOMContentLoaded (safeIcons) -->
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/alpine.min.js') ?>"></script>
+    <?php /* Alpine.js & Lucide Icons (Self-Hosted Offline-First) */ ?>
+    <?php /* defer: no longer blocks the first paint; icons are created on DOMContentLoaded (safeIcons) */ ?>
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/alpine-magics.js') ?>"></script>
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/alpine-csp.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= Router::url('/js/lucide.min.js') ?>"></script>
-    <style>
+    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         body { font-family: 'Sarabun', sans-serif; }
         h1, h2, h3, h4, .font-heading { font-family: 'Prompt', sans-serif; }
         [x-cloak] { display: none !important; }
@@ -105,24 +102,24 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
             background-radial: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.08), transparent 70%);
         }
     </style>
-    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
-         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
-    <link rel="stylesheet" href="<?= Router::url('/css/login.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/login.css') ?: '1' ?>">
+    <?php /* Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>"> rules of equal specificity. */ ?>
+    <link rel="stylesheet" href="<?= Router::url('/css/login.css') ?>?v=<?= substr(md5((string)@filemtime(dirname(__DIR__, 3) . '/public/css/login.css')), 0, 8) ?>">
 </head>
 <body class="min-h-screen bg-[#f8fafc] dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 flex flex-col justify-between transition-colors duration-200 relative selection:bg-emerald-500 selection:text-white"
       x-data="loginPage()">
 
-    <!-- Subtle Premium Gradient Background Mesh -->
+    <?php /* Subtle Premium Gradient Background Mesh */ ?>
     <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[450px] bg-gradient-to-b from-emerald-500/10 via-teal-500/5 to-transparent dark:from-emerald-500/[0.07] dark:via-teal-500/[0.02] dark:to-transparent rounded-full blur-3xl"></div>
     </div>
 
-    <!-- Top Navigation Bar -->
+    <?php /* Top Navigation Bar */ ?>
     <header class="w-full border-b border-slate-200/80 dark:border-white/[0.06] bg-white/80 dark:bg-[#0f121a]/80 backdrop-blur-md relative z-20 px-4 sm:px-8 py-2 sm:py-2.5 transition-colors">
         <div class="max-w-7xl mx-auto flex items-center justify-between h-11 sm:h-12">
-            <!-- Left Branding -->
+            <?php /* Left Branding */ ?>
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <!-- ตราสัญลักษณ์ร่วม (เทศบาล x กปท.) ในตลับแคปซูลแบรนด์เดียว พื้นหลังขาวคมชัดทุกธีม -->
+                <?php /* ตราสัญลักษณ์ร่วม (เทศบาล x กปท.) ในตลับแคปซูลแบรนด์เดียว พื้นหลังขาวคมชัดทุกธีม */ ?>
                 <div data-keep-white 
                      style="background-color: #ffffff !important;" 
                      class="h-8 px-2.5 py-1 rounded-xl bg-white shadow-xs border border-slate-200/90 dark:border-white/30 flex items-center gap-2 shrink-0">
@@ -143,7 +140,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                 </div>
             </div>
 
-            <!-- Right: Theme Switcher Pill (International Standard 3-State) -->
+            <?php /* Right: Theme Switcher Pill (International Standard 3-State) */ ?>
             <div class="relative shrink-0" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
                 <button type="button" 
                         @click="open = !open"
@@ -169,7 +166,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                     <i data-lucide="chevron-down" class="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-60 ml-0.5 transition-transform duration-150 hidden xs:inline-block" :class="{ 'rotate-180': open }"></i>
                 </button>
 
-                <!-- Theme Selector Dropdown Menu (Accessible W3C WAI-ARIA) -->
+                <?php /* Theme Selector Dropdown Menu (Accessible W3C WAI-ARIA) */ ?>
                 <div x-show="open" 
                      x-cloak
                      role="menu"
@@ -187,11 +184,11 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                     </div>
 
                     <div class="space-y-0.5">
-                        <!-- 1. โหมดสว่าง (Light) -->
+                        <?php /* 1. โหมดสว่าง (Light) */ ?>
                         <button type="button" 
                                 role="menuitemradio"
                                 :aria-checked="themeMode === 'light'"
-                                @click="setTheme('light'); open = false" 
+                                @click="$do(setTheme('light'), open = false)" 
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition" 
                                 :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'light' }">
                             <div class="flex items-center gap-2.5">
@@ -201,11 +198,11 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                             <i data-lucide="check" x-show="themeMode === 'light'" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
                         </button>
 
-                        <!-- 2. โหมดมืด (Dark) -->
+                        <?php /* 2. โหมดมืด (Dark) */ ?>
                         <button type="button" 
                                 role="menuitemradio"
                                 :aria-checked="themeMode === 'dark'"
-                                @click="setTheme('dark'); open = false" 
+                                @click="$do(setTheme('dark'), open = false)" 
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition" 
                                 :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'dark' }">
                             <div class="flex items-center gap-2.5">
@@ -215,11 +212,11 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                             <i data-lucide="check" x-show="themeMode === 'dark'" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
                         </button>
 
-                        <!-- 3. โหมดตามระบบ (System) -->
+                        <?php /* 3. โหมดตามระบบ (System) */ ?>
                         <button type="button" 
                                 role="menuitemradio"
                                 :aria-checked="themeMode === 'system'"
-                                @click="setTheme('system'); open = false" 
+                                @click="$do(setTheme('system'), open = false)" 
                                 class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer transition" 
                                 :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': themeMode === 'system' }">
                             <div class="flex items-center gap-2.5">
@@ -234,13 +231,13 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
         </div>
     </header>
 
-    <!-- Main Center Content Area -->
+    <?php /* Main Center Content Area */ ?>
     <main class="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10 my-4 sm:my-8">
         <div class="w-full max-w-[460px] bg-white dark:bg-[#161922] rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-2xl dark:shadow-black/50 border border-slate-200/80 dark:border-white/[0.08] p-6 sm:p-9 transition-all">
             
-            <!-- Card Header: Official Seal & Titles -->
+            <?php /* Card Header: Official Seal & Titles */ ?>
             <div class="text-center mb-6">
-                <!-- Dual Emblem Badge (Pure White Background) -->
+                <?php /* Dual Emblem Badge (Pure White Background) */ ?>
                 <div data-keep-white 
                      style="background-color: #ffffff !important;" 
                      class="inline-flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-2xl bg-white shadow-xs border border-slate-200/90 dark:border-white/30 mb-4">
@@ -261,10 +258,9 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                 </p>
             </div>
 
-            <!-- Flash Alert: Lockout Banner (When rate-limited) -->
+            <?php /* Flash Alert: Lockout Banner (When rate-limited) */ ?>
             <?php if ($lockoutSeconds > 0): ?>
-                <div x-data="{ remaining: <?= $lockoutSeconds ?>, timer: null }"
-                     x-init="timer = setInterval(() => { if (remaining > 0) remaining--; else clearInterval(timer); }, 1000)"
+                <div x-data="countdown(<?= $lockoutSeconds ?>)"
                      class="mb-5 p-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/60 rounded-2xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3 shadow-xs">
                     <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
                     <div class="flex-1">
@@ -272,7 +268,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                         <div><?= htmlspecialchars($error ?? 'ระบบตรวจพบการพยายามเข้าสู่ระบบผิดพลาดเกินกำหนด') ?></div>
                         <div class="mt-2 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                            <span>โปรดรออีก: <span x-text="Math.floor(remaining / 60) + ' นาที ' + (remaining % 60) + ' วินาที'"></span></span>
+                            <span>โปรดรออีก: <span x-text="$floor(remaining / 60) + ' นาที ' + (remaining % 60) + ' วินาที'"></span></span>
                         </div>
                     </div>
                 </div>
@@ -296,11 +292,10 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                 </div>
             <?php endif; ?>
 
-            <!-- Flash Alert: Success Message (Auto-Dismiss After 3.5s) -->
+            <?php /* Flash Alert: Success Message (Auto-Dismiss After 3.5s) */ ?>
             <?php if ($success): ?>
-                <div x-data="{ show: true }"
+                <div x-data="autoHide(3500)"
                      x-show="show"
-                     x-init="setTimeout(() => show = false, 3500)"
                      x-transition:enter="transition ease-out duration-200"
                      x-transition:enter-start="opacity-0 -translate-y-1"
                      x-transition:enter-end="opacity-100 translate-y-0"
@@ -320,11 +315,11 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
 
 
 
-            <!-- Login Form -->
+            <?php /* Login Form */ ?>
             <form action="<?= Router::url('/login') ?>" method="POST" class="space-y-4">
                 <?= Session::csrfField() ?>
 
-                <!-- Username / Name Field -->
+                <?php /* Username / Name Field */ ?>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         ชื่อผู้ใช้งาน (Username / ชื่อ) <span class="text-rose-500">*</span>
@@ -341,7 +336,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                     </div>
                 </div>
 
-                <!-- Password Field -->
+                <?php /* Password Field */ ?>
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
@@ -358,9 +353,9 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                                placeholder="กรอกรหัสผ่าน"
                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-[#11141c] border border-slate-200 dark:border-white/10 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white font-mono focus:bg-white dark:focus:bg-[#161922] focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none">
                         
-                        <!-- Toggle Password Visibility -->
+                        <?php /* Toggle Password Visibility */ ?>
                         <button type="button" 
-                                @click="showPassword = !showPassword; $nextTick(() => safeIcons())" 
+                                @click="$do(showPassword = !showPassword, $icons())" 
                                 class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 absolute right-3.5 top-1/2 -translate-y-1/2 p-0.5 cursor-pointer"
                                 :title="showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'"
                                 tabindex="-1">
@@ -370,7 +365,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                     </div>
                 </div>
 
-                <!-- Submit Button -->
+                <?php /* Submit Button */ ?>
                 <button type="submit" 
                         class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold rounded-xl text-sm shadow-md shadow-emerald-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer mt-5">
                     <span>เข้าสู่ระบบปฏิบัติงาน</span>
@@ -378,7 +373,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
                 </button>
             </form>
 
-            <!-- Card Footer: Security Reassurance -->
+            <?php /* Card Footer: Security Reassurance */ ?>
             <div class="mt-6 pt-5 border-t border-slate-100 dark:border-white/[0.06] text-center">
                 <div class="flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
@@ -389,7 +384,7 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
         </div>
     </main>
 
-    <!-- Page Footer -->
+    <?php /* Page Footer */ ?>
     <footer class="w-full border-t border-slate-200/80 dark:border-white/[0.06] bg-white/50 dark:bg-[#0f121a]/50 py-3 px-4 text-center relative z-20 text-xs text-slate-500 dark:text-slate-400">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div>
@@ -405,10 +400,11 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
         </div>
     </footer>
 
-    <!-- Alpine.js & Utility Logic -->
+    <?php /* Alpine.js & Utility Logic */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         function applyThemeSynchronously(callback) {
             const style = document.createElement('style');
+            style.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>'; // allowed by CSP style-src nonce
             style.appendChild(document.createTextNode('* { -webkit-transition: none !important; -moz-transition: none !important; -o-transition: none !important; -ms-transition: none !important; transition: none !important; }'));
             document.head.appendChild(style);
             try {
@@ -495,6 +491,8 @@ $lockoutSeconds = (int)(Session::flash('lockout_seconds') ?: 0);
 
         document.addEventListener('DOMContentLoaded', safeIcons);
         document.addEventListener('alpine:initialized', safeIcons);
+// Alpine CSP build: x-data="loginPage()" needs a registered component
+;(function () { function register() { Alpine.data('loginPage', loginPage); } if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); } })();
     </script>
 </body>
 </html>

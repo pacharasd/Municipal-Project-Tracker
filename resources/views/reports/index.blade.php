@@ -25,7 +25,7 @@ $selectedStatusValue = match($status ?? '') {
 };
 ?>
 
-<style>
+<style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
 @media print {
     /* Hide non-printable elements */
     header, aside, #role-switcher-banner, .no-print, nav, button, .pagination-bar {
@@ -66,12 +66,15 @@ $selectedStatusValue = match($status ?? '') {
 }
 </style>
 
-<div class="space-y-6" x-data="{
-    allProjects: <?= htmlspecialchars(json_encode($allProjects ?? $projects, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>,
+<script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Alpine CSP build: components with methods/getters must be registered, not written inline in x-data
+    function register() { Alpine.data('reportsPage', function () { return {
+    allProjects: <?= json_encode($allProjects ?? $projects, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
     searchKeyword: '',
-    selectedFiscalYear: '<?= htmlspecialchars((string)$fiscalYearId, ENT_QUOTES, 'UTF-8') ?>',
-    selectedDepartment: '<?= htmlspecialchars((string)$departmentId, ENT_QUOTES, 'UTF-8') ?>',
-    selectedStatus: '<?= htmlspecialchars((string)$selectedStatusValue, ENT_QUOTES, 'UTF-8') ?>',
+    selectedFiscalYear: <?= json_encode((string)$fiscalYearId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+    selectedDepartment: <?= json_encode((string)$departmentId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+    selectedStatus: <?= json_encode((string)$selectedStatusValue, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
     currentPage: <?= (int)$initPage ?>,
     perPage: <?= ($initPerPage === 'all') ? "'all'" : (int)$initPerPage ?>,
 
@@ -321,22 +324,26 @@ $selectedStatusValue = match($status ?? '') {
             default: return { label: 'ยังไม่เริ่ม', class: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/40' };
         }
     }
-}">
+}; }); }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
+<div class="space-y-6" x-data="reportsPage">
 
-    <!-- Print-Only Header -->
+    <?php /* Print-Only Header */ ?>
     <div class="print-only text-center mb-6">
         <h1 class="text-xl font-bold text-black">รายงานความคืบหน้าและการติดตามโครงการเทศบาล</h1>
         <p class="text-sm text-gray-600">ข้อมูล ณ วันที่ <?= date('d/m/Y H:i น.') ?> โดยระบบ Municipal Project Tracker</p>
     </div>
 
-    <!-- Page Header & Export Hub (No Print) -->
+    <?php /* Page Header & Export Hub (No Print) */ ?>
     <div class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div class="flex items-start gap-3 min-w-0">
-            <!-- Icon Badge (Emerald Themed & Top-Aligned on Mobile) -->
+            <?php /* Icon Badge (Emerald Themed & Top-Aligned on Mobile) */ ?>
             <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 shadow-xs mt-0.5 sm:mt-0">
                 <i data-lucide="file-bar-chart-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
             </div>
-            <!-- Heading Content -->
+            <?php /* Heading Content */ ?>
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mb-0.5">
                     <span>รายงานสรุปภาพรวม</span>
@@ -352,24 +359,24 @@ $selectedStatusValue = match($status ?? '') {
             </div>
         </div>
 
-        <!-- Export Actions (Excel, PDF, Print) -->
+        <?php /* Export Actions (Excel, PDF, Print) */ ?>
         <div class="grid grid-cols-3 sm:flex items-center gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-white/[0.06] w-full sm:w-auto shrink-0">
-            <!-- Export Excel (Filtered) -->
+            <?php /* Export Excel (Filtered) */ ?>
             <a :href="getExportUrl('excel')" href="<?= Router::url('/reports/export-excel?' . http_build_query($_GET)) ?>" target="_blank"
                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all text-center cursor-pointer">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                 <span class="truncate">Excel</span>
             </a>
 
-            <!-- Export PDF (Filtered) -->
+            <?php /* Export PDF (Filtered) */ ?>
             <a :href="getExportUrl('pdf')" href="<?= Router::url('/reports/export-pdf?' . http_build_query($_GET)) ?>" target="_blank"
                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all text-center cursor-pointer">
                 <i data-lucide="file-text" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                 <span class="truncate">PDF</span>
             </a>
 
-            <!-- Print Page (Standard Browser Print) -->
-            <button @click="window.print()" 
+            <?php /* Print Page (Standard Browser Print) */ ?>
+            <button @click="$print()" 
                     class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer text-center">
                 <i data-lucide="printer" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
                 <span class="truncate">พิมพ์</span>
@@ -377,7 +384,7 @@ $selectedStatusValue = match($status ?? '') {
         </div>
     </div>
 
-    <!-- Filter Card (No Print) -->
+    <?php /* Filter Card (No Print) */ ?>
     <div class="bg-white dark:bg-[#181a20] rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-sm no-print">
         <?php
         $fySelectOptions = [
@@ -410,9 +417,9 @@ $selectedStatusValue = match($status ?? '') {
             ['value' => 'cancelled', 'label' => 'ยกเลิก', 'dot' => 'bg-slate-400'],
         ];
         ?>
-        <form action="<?= Router::url('/reports') ?>" method="GET" @submit.prevent="currentPage = 1; syncUrl()" @select-changed="handleSelectChanged($event.detail)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <form action="<?= Router::url('/reports') ?>" method="GET" @submit.prevent="$do(currentPage = 1, syncUrl())" @select-changed="handleSelectChanged($event.detail)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
             
-            <!-- Fiscal Year -->
+            <?php /* Fiscal Year */ ?>
             <div>
                 <?php \App\Core\View::component('custom-select', [
                     'name' => 'fiscal_year_id',
@@ -426,7 +433,7 @@ $selectedStatusValue = match($status ?? '') {
                 ]); ?>
             </div>
 
-            <!-- Department -->
+            <?php /* Department */ ?>
             <div>
                 <?php \App\Core\View::component('custom-select', [
                     'name' => 'department_id',
@@ -440,7 +447,7 @@ $selectedStatusValue = match($status ?? '') {
                 ]); ?>
             </div>
 
-            <!-- Status -->
+            <?php /* Status */ ?>
             <div>
                 <?php \App\Core\View::component('custom-select', [
                     'name' => 'status',
@@ -454,7 +461,7 @@ $selectedStatusValue = match($status ?? '') {
                 ]); ?>
             </div>
 
-            <!-- Buttons -->
+            <?php /* Buttons */ ?>
             <div class="flex items-center gap-2">
                 <button type="submit" 
                         class="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-sm shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
@@ -471,7 +478,7 @@ $selectedStatusValue = match($status ?? '') {
         </form>
     </div>
 
-    <!-- Summary Metrics for Report -->
+    <?php /* Summary Metrics for Report */ ?>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-[#181a20] rounded-2xl p-4 border border-slate-200/80 dark:border-white/[0.08] shadow-sm">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">จำนวนโครงการที่รายงาน</span>
@@ -503,7 +510,7 @@ $selectedStatusValue = match($status ?? '') {
         </div>
     </div>
 
-    <!-- Report Table with In-Page Search & Pagination (No Print Controls) -->
+    <?php /* Report Table with In-Page Search & Pagination (No Print Controls) */ ?>
     <div id="report-table-card" class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
             <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -513,7 +520,7 @@ $selectedStatusValue = match($status ?? '') {
             
             <div class="relative w-full sm:w-72">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input type="text" x-model="searchKeyword" @input="currentPage = 1; syncUrl()" placeholder="ค้นหาในตารางรายงาน..." 
+                <input type="text" x-model="searchKeyword" @input="$do(currentPage = 1, syncUrl())" placeholder="ค้นหาในตารางรายงาน..." 
                        class="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-[#12141a] border border-slate-200 dark:border-white/10 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none text-slate-900 dark:text-white">
             </div>
         </div>
@@ -575,28 +582,28 @@ $selectedStatusValue = match($status ?? '') {
                             <td class="py-3 px-3 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap" x-text="p.fiscal_year || '-'"></td>
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs text-slate-900 dark:text-white" x-text="formatMillionCompact(p.budget).short"></span>
-                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(p.budget).full"></span>
+                                    <span class="font-bold font-mono text-xs text-slate-900 dark:text-white" x-text="$fmtM(p.budget).short"></span>
+                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM(p.budget).full"></span>
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs text-purple-600 dark:text-purple-400" x-text="formatMillionCompact(p.disbursed_amount).short"></span>
-                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(p.disbursed_amount).full"></span>
+                                    <span class="font-bold font-mono text-xs text-purple-600 dark:text-purple-400" x-text="$fmtM(p.disbursed_amount).short"></span>
+                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM(p.disbursed_amount).full"></span>
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs text-emerald-600 dark:text-emerald-400" x-text="formatMillionCompact(Number(p.budget || 0) - Number(p.disbursed_amount || 0)).short"></span>
-                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(Number(p.budget || 0) - Number(p.disbursed_amount || 0)).full"></span>
+                                    <span class="font-bold font-mono text-xs text-emerald-600 dark:text-emerald-400" x-text="$fmtM($num(p.budget || 0) - $num(p.disbursed_amount || 0)).short"></span>
+                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM($num(p.budget || 0) - $num(p.disbursed_amount || 0)).full"></span>
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1 font-semibold text-slate-700 dark:text-slate-200">
-                                    <span x-text="`${Number(p.progress || 0).toFixed(1)}%`"></span>
+                                    <span x-text="'' + ($num(p.progress || 0).toFixed(1)) + '%'"></span>
                                 </div>
                                 <div class="w-20 mx-auto bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
-                                    <div class="h-full rounded-full bg-emerald-500" :style="`width: ${Math.min(100, Number(p.progress || 0))}%`"></div>
+                                    <div class="h-full rounded-full bg-emerald-500" :style="'width: ' + ($min(100, $num(p.progress || 0))) + '%'"></div>
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap">
@@ -611,9 +618,9 @@ $selectedStatusValue = match($status ?? '') {
             </table>
         </div>
 
-        <!-- Unified Pagination Bar (Hidden in Print) -->
+        <?php /* Unified Pagination Bar (Hidden in Print) */ ?>
         <div class="pagination-bar p-4 bg-slate-50/70 dark:bg-[#12141a]/60 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 no-print">
-            <!-- Left: Showing items summary & Per-page selector -->
+            <?php /* Left: Showing items summary & Per-page selector */ ?>
             <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
                 <div>
                     <template x-if="filteredProjects.length > 0">
@@ -631,7 +638,7 @@ $selectedStatusValue = match($status ?? '') {
 
                 <div class="hidden sm:block text-slate-200 dark:text-white/10">|</div>
 
-                <!-- Custom Themed Per-Page Dropdown -->
+                <?php /* Custom Themed Per-Page Dropdown */ ?>
                 <div class="relative shrink-0" x-data="{ openPerPage: false }" @click.outside="openPerPage = false">
                     <button type="button" 
                             @click="openPerPage = !openPerPage" 
@@ -643,7 +650,7 @@ $selectedStatusValue = match($status ?? '') {
                         </svg>
                     </button>
 
-                    <!-- Themed Dropdown Flyout (Pops Up) -->
+                    <?php /* Themed Dropdown Flyout (Pops Up) */ ?>
                     <div x-show="openPerPage" 
                          x-cloak
                          x-transition:enter="transition ease-out duration-100"
@@ -661,7 +668,7 @@ $selectedStatusValue = match($status ?? '') {
                         <div class="space-y-0.5">
                             <template x-for="opt in [10, 15, 25, 50, 'all']" :key="opt">
                                 <button type="button" 
-                                        @click="setPerPage(opt); openPerPage = false" 
+                                        @click="$do(setPerPage(opt), openPerPage = false)" 
                                         class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                         :class="perPage == opt 
                                             ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20' 
@@ -677,10 +684,10 @@ $selectedStatusValue = match($status ?? '') {
                 </div>
             </div>
 
-            <!-- Right: Pagination Buttons with Crisp Inline SVGs -->
+            <?php /* Right: Pagination Buttons with Crisp Inline SVGs */ ?>
             <template x-if="totalPages > 1 && perPage !== 'all'">
                 <div class="flex items-center gap-1">
-                    <!-- First Page Button -->
+                    <?php /* First Page Button */ ?>
                     <button type="button" 
                             @click="setPage(1)" 
                             :disabled="currentPage === 1"
@@ -691,7 +698,7 @@ $selectedStatusValue = match($status ?? '') {
                         </svg>
                     </button>
 
-                    <!-- Previous Page Button -->
+                    <?php /* Previous Page Button */ ?>
                     <button type="button" 
                             aria-label="หน้าก่อนหน้า"
                             @click="prevPage()"
@@ -703,7 +710,7 @@ $selectedStatusValue = match($status ?? '') {
                         <span class="hidden sm:inline font-sans">ก่อนหน้า</span>
                     </button>
 
-                    <!-- Numbered Pages -->
+                    <?php /* Numbered Pages */ ?>
                     <div class="flex items-center gap-1">
                         <template x-for="(p, i) in visiblePages" :key="i">
                             <div>
@@ -724,7 +731,7 @@ $selectedStatusValue = match($status ?? '') {
                         </template>
                     </div>
 
-                    <!-- Next Page Button -->
+                    <?php /* Next Page Button */ ?>
                     <button type="button" 
                             aria-label="หน้าถัดไป"
                             @click="nextPage()"
@@ -736,7 +743,7 @@ $selectedStatusValue = match($status ?? '') {
                         </svg>
                     </button>
 
-                    <!-- Last Page Button -->
+                    <?php /* Last Page Button */ ?>
                     <button type="button" 
                             @click="setPage(totalPages)" 
                             :disabled="currentPage === totalPages"

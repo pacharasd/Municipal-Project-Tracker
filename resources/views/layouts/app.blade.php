@@ -10,7 +10,7 @@
     <link rel="icon" type="image/webp" href="<?= \App\Core\Router::url('/images/mobile-logo.webp') ?>">
     <meta name="color-scheme" id="meta-color-scheme" content="light">
 
-    <!-- Browser DevTools / Web-Vitals Suppression Guard -->
+    <?php /* Browser DevTools / Web-Vitals Suppression Guard */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             function isDevToolsError(err) {
@@ -63,7 +63,7 @@
         })();
     </script>
     
-    <!-- Theme Detection & Anti-Flicker Script (Standard 3-State Tailwind Pattern: Light / Dark / System) -->
+    <?php /* Theme Detection & Anti-Flicker Script (Standard 3-State Tailwind Pattern: Light / Dark / System) */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             try {
@@ -91,13 +91,9 @@
         })();
     </script>
 
-    <!-- Google Fonts: Prompt & Sarabun -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     
-    <!-- Global DOM-based Thai Datepicker Component (Available before Alpine initializes) -->
+    <?php /* Global DOM-based Thai Datepicker Component (Available before Alpine initializes) */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         function thaiDatePicker(config = {}) {
             const today = new Date();
@@ -293,7 +289,7 @@
                             // If forced 'bottom' but space below is insufficient and space above has more room, auto-flip to 'top'
                             this.actualPlacement = (spaceBelow < requiredHeight && spaceAbove > spaceBelow) ? 'top' : 'bottom';
                         } else {
-                            // 'auto': prioritize opening where there is sufficient room
+                            // 'auto': prioritize opening in the direction with sufficient room
                             if (spaceBelow >= requiredHeight) {
                                 this.actualPlacement = 'bottom';
                             } else if (spaceAbove >= requiredHeight) {
@@ -412,7 +408,7 @@
         window.thaiDatePicker = thaiDatePicker;
 
         /**
-         * Global Unified Custom Select Component for Alpine.js
+         * Global Unified Custom Dropdown Component for Alpine.js
          * Follows Emerald-Obsidian Design System (Theme-matching, Dark Mode, ARIA, Keyboard support)
          */
         function customSelect(config = {}) {
@@ -603,34 +599,25 @@
         document.addEventListener('alpine:init', function() {
             if (window.Alpine && typeof Alpine.data === 'function') {
                 Alpine.data('thaiDatePicker', thaiDatePicker);
+                Alpine.data('customSelect', customSelect); // x-data="customSelect(...)" under the Alpine CSP build
             }
         });
     </script>
 
-    <!-- Alpine.js, Lucide Icons & Chart.js (Local Offline-First with CDN fallback) -->
-    <!-- defer: these no longer block the first paint. Deferred scripts run in order before
-         DOMContentLoaded, which is when the dashboard charts and the icons are created. -->
-    <!-- Alpine first: it does not need chart.js or lucide, so it no longer waits for their (larger) downloads -->
-    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/alpine.min.js') ?>"></script>
+    <?php /* Alpine.js, Lucide Icons & Chart.js (Local Offline-First with CDN fallback) */ ?>
+    <?php /* defer: these no longer block the first paint. Deferred scripts run in order before
+         DOMContentLoaded, which is when the dashboard charts and the icons are created. */ ?>
+    <?php /* Alpine first: it does not need chart.js or lucide, so it no longer waits for their (larger) downloads */ ?>
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/alpine-magics.js') ?>"></script>
+    <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/alpine-csp.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/chart.umd.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>" defer src="<?= \App\Core\Router::url('/js/lucide.min.js') ?>"></script>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
-        // CDN fallback, checked after the deferred local files had their chance to run
+        // Runs after the deferred local files (no CDN fallback: the CSP allows only this site)
         document.addEventListener('DOMContentLoaded', function () {
-            if (typeof Chart === 'undefined') {
-                const s = document.createElement('script');
-                s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-                s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
-                document.head.appendChild(s);
-            } else {
+            if (typeof Chart !== 'undefined') {
                 // Enterprise standard: Debounce chart resize during layout transitions to maintain locked 60-120fps
                 Chart.defaults.resizeDelay = 150;
-            }
-            if (typeof lucide === 'undefined') {
-                const s = document.createElement('script');
-                s.src = 'https://unpkg.com/lucide@latest';
-                s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
-                document.head.appendChild(s);
             }
         });
     </script>
@@ -709,10 +696,14 @@
                     },
                     close() {
                         this.open = false;
+                    },
+                    pick(mode) { // @click target (the Alpine CSP build cannot call the global setAppTheme directly)
+                        window.setAppTheme(mode);
+                        this.close();
                     }
                 }));
 
-                // 3. User Profile Dropdown Component
+                // 3. Profile Dropdown Component
                 Alpine.data('userProfileMenu', () => ({
                     userMenuOpen: false,
                     profileModalOpen: false,
@@ -774,20 +765,10 @@
             if (typeof Alpine !== 'undefined') {
                 registerCoreAlpineComponents();
             }
-
-            window.addEventListener('DOMContentLoaded', function() {
-                if (typeof Alpine === 'undefined') {
-                    const s = document.createElement('script');
-                    s.src = 'https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js';
-                    s.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>';
-                    s.defer = true;
-                    document.head.appendChild(s);
-                }
-            });
         })();
     </script>
 
-    <style>
+    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         :root {
             color-scheme: light;
         }
@@ -1226,9 +1207,9 @@
             }
         }
     </style>
-    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
-         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
-    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/app.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/app.css') ?: '1' ?>">
+    <?php /* Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>"> rules of equal specificity. */ ?>
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/app.css') ?>?v=<?= substr(md5((string)@filemtime(dirname(__DIR__, 3) . '/public/css/app.css')), 0, 8) ?>">
 </head>
 <body class="h-full antialiased font-sans text-slate-800 dark:text-slate-100 bg-[#f8fafc] dark:bg-[#0f1014] flex flex-col transition-colors duration-150 w-full max-w-full overflow-x-hidden" 
       :class="{ 'overflow-hidden': sidebarOpen }" 
@@ -1242,16 +1223,16 @@
         $flashInfo = \App\Core\Session::flash('info');
     ?>
 
-    <!-- SPA Top Progress Bar (Neon Green Glow) -->
+    <?php /* SPA Top Progress Bar (Neon Green Glow) */ ?>
     <div id="spa-progress" class="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-green-500 shadow-[0_0_12px_#10b981] z-[9999] transition-all duration-200 pointer-events-none opacity-0" style="width: 0%;"></div>
 
-    <!-- Floating Toast Notifications Container (W3C WAI-ARIA Alert Region) -->
+    <?php /* Floating Toast Notifications Container (W3C WAI-ARIA Alert Region) */ ?>
     <div id="toast-container" 
          class="fixed top-4 right-4 sm:top-6 sm:right-6 z-[999999] pointer-events-none flex flex-col gap-3 max-w-md w-full px-4 sm:px-0"
          role="region" 
          aria-label="การแจ้งเตือนระบบ"></div>
 
-    <!-- Global Accessible Confirmation Modal Container (W3C WAI-ARIA alertdialog) -->
+    <?php /* Global Accessible Confirmation Modal Container (W3C WAI-ARIA alertdialog) */ ?>
     <div id="mpt-confirm-modal" 
          data-persistent-modal="true"
          class="fixed inset-0 z-[100000] hidden items-center justify-center p-4 sm:p-6 modal-backdrop-smooth transition-opacity duration-200 opacity-0 pointer-events-auto"
@@ -1285,7 +1266,7 @@
         </div>
     </div>
 
-    <!-- Flash Message Carrier for SPA and initial page load -->
+    <?php /* Flash Message Carrier for SPA and initial page load */ ?>
     <div id="flash-message-carrier" 
          style="display: none;" 
          data-success="<?= htmlspecialchars($flashSuccess ?? '', ENT_QUOTES) ?>" 
@@ -1293,23 +1274,23 @@
          data-warning="<?= htmlspecialchars($flashWarning ?? '', ENT_QUOTES) ?>"
          data-info="<?= htmlspecialchars($flashInfo ?? '', ENT_QUOTES) ?>"></div>
 
-    <!-- Top Navigation Bar -->
+    <?php /* Top Navigation Bar */ ?>
     <header class="bg-white/98 dark:bg-[#101115]/98 border-b border-slate-200 dark:border-white/[0.08] sticky top-0 z-30 shadow-sm dark:shadow-md transition-colors duration-150 w-full max-w-full will-change-transform">
         <div class="px-2.5 sm:px-6 lg:px-8 flex items-center justify-between h-13 sm:h-14 w-full max-w-full">
-            <!-- Left Logo & Title -->
+            <?php /* Left Logo & Title */ ?>
             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
                 <button type="button" 
                         @click="toggleSidebar()" 
                         id="sidebar-toggle-btn"
                         aria-controls="main-sidebar"
-                        :aria-expanded="(window.innerWidth >= 1024 ? desktopSidebarOpen : sidebarOpen).toString()"
-                        :aria-label="(window.innerWidth >= 1024 ? (desktopSidebarOpen ? 'ยุบแถบเมนูนำทาง (Ctrl+B)' : 'ขยายแถบเมนูนำทาง (Ctrl+B)') : (sidebarOpen ? 'ปิดแถบเมนู' : 'เปิดแถบเมนู'))"
-                        :title="(window.innerWidth >= 1024 ? (desktopSidebarOpen ? 'ยุบแถบเมนู (Ctrl+B)' : 'ขยายแถบเมนู (Ctrl+B)') : (sidebarOpen ? 'ปิดแถบเมนู' : 'เปิดแถบเมนู'))"
+                        :aria-expanded="($vw >= 1024 ? desktopSidebarOpen : sidebarOpen).toString()"
+                        :aria-label="($vw >= 1024 ? (desktopSidebarOpen ? 'ยุบแถบเมนูนำทาง (Ctrl+B)' : 'ขยายแถบเมนูนำทาง (Ctrl+B)') : (sidebarOpen ? 'ปิดแถบเมนู' : 'เปิดแถบเมนู'))"
+                        :title="($vw >= 1024 ? (desktopSidebarOpen ? 'ยุบแถบเมนู (Ctrl+B)' : 'ขยายแถบเมนู (Ctrl+B)') : (sidebarOpen ? 'ปิดแถบเมนู' : 'เปิดแถบเมนู'))"
                         class="w-9 h-9 sm:w-9.5 sm:h-9.5 rounded-xl bg-slate-100/90 dark:bg-[#181a20] border border-slate-200/90 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/70 dark:hover:bg-white/10 active:scale-95 transition-all duration-150 shrink-0 cursor-pointer flex items-center justify-center shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-menu w-5 h-5"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
                 </button>
                 <a href="<?= \App\Core\Router::url('/dashboard') ?>" class="shrink-0 flex items-center gap-1.5 sm:gap-2 group" title="ระบบติดตามและบริหารโครงการเทศบาล">
-                    <!-- ตราสัญลักษณ์ร่วม (เทศบาล x กปท.) พื้นหลังขาวคมชัดทุกธีม ขนาดกะทัดรัดได้สัดส่วน -->
+                    <?php /* ตราสัญลักษณ์ร่วม (เทศบาล x กปท.) พื้นหลังขาวคมชัดทุกธีม ขนาดกะทัดรัดได้สัดส่วน */ ?>
                     <div data-keep-white 
                          style="background-color: #ffffff !important;" 
                          class="h-8 px-2.5 py-1 rounded-xl bg-white shadow-xs border border-slate-200/90 dark:border-white/30 flex items-center gap-2 shrink-0 group-hover:scale-[1.02] transition-transform">
@@ -1334,10 +1315,10 @@
                 </div>
             </div>
 
-            <!-- Right: Theme Switcher, Role Switcher & User Profile -->
+            <?php /* Right: Theme Switcher, Role Switcher & User Profile */ ?>
             <div class="flex items-center gap-1 sm:gap-2 shrink-0">
 
-                <!-- Standard 3-State Theme Switcher (Light / Dark / System) -->
+                <?php /* Standard 3-State Theme Switcher (Light / Dark / System) */ ?>
                 <div class="relative shrink-0" x-data="themeDropdown">
                     
                     <button type="button" 
@@ -1350,7 +1331,7 @@
                             class="flex items-center gap-1 sm:gap-1.5 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-[#181a20] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/[0.08] text-xs font-semibold hover:bg-slate-200/80 dark:hover:bg-white/5 transition cursor-pointer"
                             title="เลือกโหมดการแสดงผล (สว่าง / มืด / ตามระบบ)">
                         
-                        <!-- Dynamic active icon -->
+                        <?php /* Dynamic active icon */ ?>
                         <span class="flex items-center gap-1.5">
                             <span x-show="mode === 'light'" x-cloak class="inline-flex items-center gap-1.5">
                                 <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
@@ -1369,7 +1350,7 @@
                         <i data-lucide="chevron-down" class="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-60 ml-0.5 transition-transform duration-150 hidden xs:inline-block" :class="{ 'rotate-180': open }"></i>
                     </button>
 
-                    <!-- Theme Selector Dropdown Menu -->
+                    <?php /* Theme Selector Dropdown Menu */ ?>
                     <div x-show="open" 
                          @click.outside="close()" 
                          @keydown.escape.window="close()"
@@ -1391,11 +1372,11 @@
                         </div>
 
                         <div class="space-y-0.5" role="none">
-                            <!-- 1. โหมดสว่าง (Light) -->
+                            <?php /* 1. โหมดสว่าง (Light) */ ?>
                             <button type="button" 
                                     role="menuitemradio"
                                     :aria-checked="mode === 'light'"
-                                    @click="setAppTheme('light'); close()" 
+                                    @click="pick('light')" 
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"
                                     :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': mode === 'light' }">
                                 <div class="flex items-center gap-2.5">
@@ -1405,11 +1386,11 @@
                                 <i data-lucide="check" x-show="mode === 'light'" x-cloak class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
                             </button>
 
-                            <!-- 2. โหมดมืด (Dark) -->
+                            <?php /* 2. โหมดมืด (Dark) */ ?>
                             <button type="button" 
                                     role="menuitemradio"
                                     :aria-checked="mode === 'dark'"
-                                    @click="setAppTheme('dark'); close()" 
+                                    @click="pick('dark')" 
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"
                                     :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': mode === 'dark' }">
                                 <div class="flex items-center gap-2.5">
@@ -1419,11 +1400,11 @@
                                 <i data-lucide="check" x-show="mode === 'dark'" x-cloak class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
                             </button>
 
-                            <!-- 3. โหมดตามระบบ (System) -->
+                            <?php /* 3. โหมดตามระบบ (System) */ ?>
                             <button type="button" 
                                     role="menuitemradio"
                                     :aria-checked="mode === 'system'"
-                                    @click="setAppTheme('system'); close()" 
+                                    @click="pick('system')" 
                                     class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition cursor-pointer hover:bg-slate-100 dark:hover:bg-white/5 text-slate-700 dark:text-slate-200"
                                     :class="{ 'bg-emerald-50 dark:bg-emerald-500/15 !text-emerald-700 dark:!text-emerald-300 font-bold border border-emerald-500/20': mode === 'system' }">
                                 <div class="flex items-center gap-2.5">
@@ -1454,14 +1435,14 @@
                 $userName = trim($currentUser['name'] ?? 'ผู้ใช้งาน');
                 ?>
 
-                <!-- Modern Interactive User Profile Dropdown Pill & Modals -->
-                <!-- Modern Interactive User Profile Dropdown Pill & Modals -->
+                <?php /* Modern Interactive User Profile Dropdown Pill & Modals */ ?>
+                <?php /* Modern Interactive User Profile Dropdown Pill & Modals */ ?>
                 <div class="relative shrink-0" 
                      x-data="userProfileMenu"
-                     @close-profile-modal.window="profileModalOpen = false; userMenuOpen = false"
+                     @close-profile-modal.window="$do(profileModalOpen = false, userMenuOpen = false)"
                      @open-profile-modal.window="openProfile(($event.detail && $event.detail.tab) ? $event.detail.tab : 'general')">
                     
-                    <!-- Profile Button Trigger -->
+                    <?php /* Profile Button Trigger */ ?>
                     <button type="button" 
                             @click.stop="toggleMenu()" 
                             id="user-profile-menu-btn"
@@ -1469,7 +1450,7 @@
                             :class="{ 'ring-2 ring-purple-500/25 !border-purple-500/50 !bg-purple-50/60 dark:!bg-purple-500/10': userMenuOpen }"
                             title="ข้อมูลผู้ใช้งานและเมนูบัญชี">
                         
-                        <!-- Refined Circular Avatar with Online Indicator -->
+                        <?php /* Refined Circular Avatar with Online Indicator */ ?>
                         <div class="relative shrink-0">
                             <div class="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full <?= $currentRoleInfo['avatar_bg'] ?> flex items-center justify-center ring-2 ring-white/80 dark:ring-white/10 shadow-xs">
                                 <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
@@ -1479,7 +1460,7 @@
                             <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#181a20]" title="ออนไลน์"></span>
                         </div>
 
-                        <!-- User Name & Role (Hidden on mobile <640px) -->
+                        <?php /* User Name & Role (Hidden on mobile <640px) */ ?>
                         <div class="hidden sm:block text-left pr-0.5 max-w-[140px]">
                             <div class="text-xs font-bold font-heading text-slate-800 dark:text-slate-100 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate">
                                 <?= htmlspecialchars($userName) ?>
@@ -1490,11 +1471,11 @@
                             </div>
                         </div>
 
-                        <!-- Subtle Rotating Chevron -->
+                        <?php /* Subtle Rotating Chevron */ ?>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 dark:text-slate-400 transition-transform duration-200" :class="{ 'rotate-180': userMenuOpen }"></i>
                     </button>
 
-                    <!-- Dropdown Flyout Card -->
+                    <?php /* Dropdown Flyout Card */ ?>
                     <div x-show="userMenuOpen" 
                          @click.outside="closeMenu()" 
                          x-cloak 
@@ -1507,7 +1488,7 @@
                          x-transition:leave-end="transform opacity-0 scale-95 -translate-y-1"
                          class="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#181a20] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-2 z-50 text-left backdrop-blur-xl">
                         
-                        <!-- Header User Info Card (Clean Solid Surface) -->
+                        <?php /* Header User Info Card (Clean Solid Surface) */ ?>
                         <div class="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.06] mb-2">
                             <div class="flex items-center gap-3">
                                 <div class="relative shrink-0">
@@ -1541,9 +1522,9 @@
                             </div>
                         </div>
 
-                        <!-- Action Items -->
+                        <?php /* Action Items */ ?>
                         <div class="space-y-0.5 text-xs">
-                            <!-- 1. Open Profile Modal -->
+                            <?php /* 1. Open Profile Modal */ ?>
                             <button type="button" 
                                     @click.stop="openProfile('general')"
                                     class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 transition cursor-pointer font-medium">
@@ -1557,7 +1538,7 @@
                                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i>
                             </button>
 
-                            <!-- 2. Open Password Modal -->
+                            <?php /* 2. Open Password Modal */ ?>
                             <button type="button" 
                                     @click.stop="openProfile('security')"
                                     class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 transition cursor-pointer font-medium">
@@ -1572,7 +1553,7 @@
                             </button>
 
                             <?php if (\App\Core\Auth::isAdmin()): ?>
-                                <!-- 3. User Management (Admin Only) -->
+                                <?php /* 3. User Management (Admin Only) */ ?>
                                 <a href="<?= \App\Core\Router::url('/users') ?>" 
                                    class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 transition font-medium">
                                     <div class="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
@@ -1587,7 +1568,7 @@
                             <?php endif; ?>
                         </div>
 
-                        <!-- Clean Logout Button in Menu -->
+                        <?php /* Clean Logout Button in Menu */ ?>
                         <div class="mt-1 pt-1 border-t border-slate-100 dark:border-white/[0.06]">
                             <form action="<?= \App\Core\Router::url('/logout') ?>" method="POST" data-no-spa>
                                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
@@ -1603,7 +1584,7 @@
                         </div>
                     </div>
 
-                    <!-- Modern Interactive User Profile Pop-up Modal Component -->
+                    <?php /* Modern Interactive User Profile Pop-up Modal Component */ ?>
                     <?php \App\Core\View::component('user-profile-modal', [
                         'currentUser' => $currentUser,
                         'csrfToken'   => $csrfToken,
@@ -1614,9 +1595,9 @@
     </header>
 
 
-    <!-- Main Container Layout -->
+    <?php /* Main Container Layout */ ?>
     <div class="flex-1 flex overflow-hidden w-full max-w-full min-w-0">
-        <!-- Sidebar Navigation (Elevated z-50 above backdrop) -->
+        <?php /* Sidebar Navigation (Elevated z-50 above backdrop) */ ?>
         <aside id="main-sidebar"
                :class="{
                    'translate-x-0 sidebar-open': sidebarOpen,
@@ -1627,10 +1608,10 @@
                class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0b0c0f] border-r border-slate-200 dark:border-white/[0.08] pt-0 transform -translate-x-full lg:translate-x-0 lg:ml-0 lg:static transition-[margin-left,transform] duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] flex flex-col justify-between shadow-lg dark:shadow-2xl lg:shadow-none overflow-hidden shrink-0 will-change-[margin-left,transform] transform-gpu">
             <div class="w-64 h-full flex flex-col justify-between overflow-hidden" style="contain: paint layout;">
                 
-                <!-- Mobile Sidebar Brand Header with Municipal & KPTH Logo -->
+                <?php /* Mobile Sidebar Brand Header with Municipal & KPTH Logo */ ?>
                 <div class="lg:hidden px-4 py-3.5 border-b border-slate-200/80 dark:border-white/[0.08] shrink-0 bg-slate-50/80 dark:bg-white/[0.02]">
                     <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <!-- Unified Emblem Pill (Compact & Crisp White) -->
+                        <?php /* Unified Emblem Pill (Compact & Crisp White) */ ?>
                         <a href="<?= \App\Core\Router::url('/dashboard') ?>" 
                            data-keep-white 
                            style="background-color: #ffffff !important;" 
@@ -1649,7 +1630,7 @@
                                  class="h-5 w-auto max-w-[65px] object-contain shrink-0">
                         </a>
 
-                        <!-- Close Drawer Button on Mobile -->
+                        <?php /* Close Drawer Button on Mobile */ ?>
                         <button type="button" 
                                 @click="sidebarOpen = false" 
                                 class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 transition shrink-0 cursor-pointer flex items-center justify-center"
@@ -1658,7 +1639,7 @@
                         </button>
                     </div>
 
-                    <!-- Brand Title & Subtitle (Full-width, Beautifully Typeset, No Truncation) -->
+                    <?php /* Brand Title & Subtitle (Full-width, Beautifully Typeset, No Truncation) */ ?>
                     <a href="<?= \App\Core\Router::url('/dashboard') ?>" class="block group">
                         <div class="font-bold text-xs sm:text-sm font-heading text-slate-900 dark:text-white leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                             ระบบติดตามและบริหารโครงการเทศบาล
@@ -1674,7 +1655,7 @@
                         MENU
                     </div>
                     
-                    <!-- แดชบอร์ดภาพรวม -->
+                    <?php /* แดชบอร์ดภาพรวม */ ?>
                     <?php 
                         $currentReqUri = $_SERVER['REQUEST_URI'] ?? '/';
                         $isDashboard = str_contains($currentReqUri, '/dashboard'); 
@@ -1686,7 +1667,7 @@
                         <span class="truncate">แดชบอร์ดภาพรวม</span>
                     </a>
 
-                    <!-- โครงการหลัก & กิจกรรมหลัก -->
+                    <?php /* โครงการหลัก & กิจกรรมหลัก */ ?>
                     <?php $isProjects = (str_contains($currentReqUri, '/projects') || str_contains($currentReqUri, '/sub-projects')); ?>
                     <a href="<?= \App\Core\Router::url('/projects') ?>" 
                        @click="sidebarOpen = false"
@@ -1695,7 +1676,7 @@
                         <span class="whitespace-nowrap">โครงการหลัก & กิจกรรมหลัก</span>
                     </a>
 
-                    <!-- งบประมาณ & เบิกจ่าย -->
+                    <?php /* งบประมาณ & เบิกจ่าย */ ?>
                     <?php $isBudgets = str_contains($currentReqUri, '/budgets'); ?>
                     <a href="<?= \App\Core\Router::url('/budgets') ?>" 
                        @click="sidebarOpen = false"
@@ -1704,7 +1685,7 @@
                         <span class="truncate">งบประมาณ & เบิกจ่าย</span>
                     </a>
 
-                    <!-- รายงาน & ส่งออกข้อมูล -->
+                    <?php /* รายงาน & ส่งออกข้อมูล */ ?>
                     <?php $isReports = str_contains($currentReqUri, '/reports'); ?>
                     <a href="<?= \App\Core\Router::url('/reports') ?>" 
                        @click="sidebarOpen = false"
@@ -1718,7 +1699,7 @@
                         ADMINISTRATION
                     </div>
 
-                    <!-- ผู้ใช้งาน & สิทธิ์ -->
+                    <?php /* ผู้ใช้งาน & สิทธิ์ */ ?>
                     <?php $isUsers = str_contains($currentReqUri, '/users'); ?>
                     <a href="<?= \App\Core\Router::url('/users') ?>" 
                        @click="sidebarOpen = false"
@@ -1727,7 +1708,7 @@
                         <span class="truncate">ผู้ใช้งาน & บทบาท</span>
                     </a>
 
-                    <!-- ประเภทโครงการ -->
+                    <?php /* ประเภทโครงการ */ ?>
                     <?php $isCategories = str_contains($currentReqUri, '/categories'); ?>
                     <a href="<?= \App\Core\Router::url('/categories') ?>" 
                        @click="sidebarOpen = false"
@@ -1736,7 +1717,7 @@
                         <span class="truncate">ประเภทโครงการ</span>
                     </a>
 
-                    <!-- Audit Log -->
+                    <?php /* Audit Log */ ?>
                     <?php $isAudit = str_contains($currentReqUri, '/audit-logs'); ?>
                     <a href="<?= \App\Core\Router::url('/audit-logs') ?>" 
                        @click="sidebarOpen = false"
@@ -1747,7 +1728,7 @@
                     <?php endif; ?>
                 </div>
 
-                <!-- Bottom Collapse Bar -->
+                <?php /* Bottom Collapse Bar */ ?>
                 <div class="p-2.5 border-t border-slate-200/80 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.01] shrink-0 select-none">
                     <button type="button" 
                             @click="toggleSidebar()" 
@@ -1762,7 +1743,7 @@
             </div>
         </aside>
 
-        <!-- Backdrop for mobile sidebar (Covers entire screen smoothly with no right-edge white lines) -->
+        <?php /* Backdrop for mobile sidebar (Covers entire screen smoothly with no right-edge white lines) */ ?>
         <div x-show="sidebarOpen" 
              @click="sidebarOpen = false" 
              x-cloak 
@@ -1776,14 +1757,14 @@
              class="fixed inset-0 z-40 modal-backdrop-smooth lg:hidden w-screen h-screen"
              :class="{ 'pointer-events-none': !sidebarOpen }"></div>
 
-        <!-- Main Content Area -->
+        <?php /* Main Content Area */ ?>
         <main id="main-content" class="flex-1 min-w-0 w-full max-w-full overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 lg:p-8 bg-[#f8fafc] dark:bg-[#0f1014] transform-gpu">
-            <!-- View Specific Content -->
+            <?php /* View Specific Content */ ?>
             <?= $content ?? '' ?>
         </main>
     </div>
 
-    <!-- Initialize Lucide Icons -->
+    <?php /* Initialize Lucide Icons */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         function safeCreateIcons(root) {
             if (window.lucide && typeof lucide.createIcons === 'function') {
@@ -1810,7 +1791,7 @@
         window.addEventListener('icons:refresh', safeCreateIcons);
     </script>
 
-    <!-- Mobile Touch Scroll Optimization (Forward touch gestures from sticky header to #main-content) -->
+    <?php /* Mobile Touch Scroll Optimization (Forward touch gestures from sticky header to #main-content) */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             let startY = 0;
@@ -1844,7 +1825,7 @@
         })();
     </script>
 
-    <!-- Seamless SPA Navigation & Mutation Engine (Persistent Sidebar, Header & Zero-Reload Forms) -->
+    <?php /* Seamless SPA Navigation & Mutation Engine (Persistent Sidebar, Header & Zero-Reload Forms) */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         window.CSP_NONCE = '<?= \App\Core\SecurityHeaders::nonce() ?>';
         // ==========================================
@@ -1930,7 +1911,7 @@
                     <button type="button" class="mpt-toast-close shrink-0" aria-label="ปิดการแจ้งเตือน">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
-                    <!-- Animated Progress Countdown Bar -->
+                    <?php /* Animated Progress Countdown Bar */ ?>
                     <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-100 dark:bg-white/5 overflow-hidden">
                         <div class="toast-progress h-full ${progressBg} transition-all" style="width: 100%;"></div>
                     </div>
@@ -2124,7 +2105,7 @@
             }
         }, true);
 
-        // Helper to check and display flash messages from carrier
+        // Helper to check and display flash messages via carrier
         function checkAndDisplayFlash(doc = document) {
             const carrier = doc.getElementById('flash-message-carrier');
             if (!carrier) return;
@@ -2257,7 +2238,7 @@
                         el.remove();
                     });
 
-                    // Gracefully close any persistent global modals (e.g. user profile) on page navigation
+                    // Gracefully close any persistent global modals on page navigation
                     try {
                         window.dispatchEvent(new CustomEvent('close-profile-modal'));
                     } catch (e) {}
@@ -2330,7 +2311,7 @@
                         }
                     }
 
-                    // 12. Check and display any flash message from destination
+                    // 12. Check and display any flash message on destination
                     checkAndDisplayFlash(newDoc);
 
                 } catch (err) {
@@ -2477,7 +2458,7 @@
                         el.remove();
                     });
 
-                    // Gracefully close any persistent global modals (e.g. user profile) on form submission
+                    // Gracefully close any persistent global modals on form submission
                     try {
                         window.dispatchEvent(new CustomEvent('close-profile-modal'));
                     } catch (e) {}
@@ -2631,11 +2612,12 @@
         });
     </script>
 
-    <!-- Standard Theme Management JavaScript (Light / Dark / System + OS Live Sync) -->
+    <?php /* Standard Theme Management JavaScript (Light / Dark / System + OS Live Sync) */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         function applyThemeSynchronously(callback) {
             // Temporarily disable CSS transitions across all elements to prevent desync
             const style = document.createElement('style');
+            style.nonce = '<?= \App\Core\SecurityHeaders::nonce() ?>'; // allowed by CSP style-src nonce
             style.textContent = '*, *::before, *::after { -webkit-transition: none !important; -moz-transition: none !important; -o-transition: none !important; -ms-transition: none !important; transition: none !important; }';
             document.head.appendChild(style);
 

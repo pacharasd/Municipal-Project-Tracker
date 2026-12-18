@@ -82,9 +82,9 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
              x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
              x-transition:enter-end="opacity-100 scale-100 translate-y-0">
             
-            <!-- Hero Header Banner (Clean Solid Surface - Zero Green Gradient) -->
+            <?php /* Hero Header Banner (Clean Solid Surface - Zero Green Gradient) */ ?>
             <div class="relative px-6 pt-6 pb-5 border-b border-slate-200/80 dark:border-white/[0.08] bg-slate-50/60 dark:bg-white/[0.02] shrink-0">
-                <!-- Close Button -->
+                <?php /* Close Button */ ?>
                 <button type="button" 
                         @click="profileModalOpen = false" 
                         class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl transition cursor-pointer z-10"
@@ -92,9 +92,9 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
 
-                <!-- Profile User Details -->
+                <?php /* Profile User Details */ ?>
                 <div class="flex items-start sm:items-center gap-4">
-                    <!-- Avatar with Status Dot (Circular Human Silhouette with Role Glow) -->
+                    <?php /* Avatar with Status Dot (Circular Human Silhouette with Role Glow) */ ?>
                     <div class="relative shrink-0">
                         <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full <?= $currentRoleInfo['avatar_bg'] ?> flex items-center justify-center shadow-lg ring-4 ring-white dark:ring-[#181a20]">
                             <svg class="w-9 h-9 sm:w-11 sm:h-11 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
@@ -106,7 +106,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                         </span>
                     </div>
 
-                    <!-- User Identity & Badges -->
+                    <?php /* User Identity & Badges */ ?>
                     <div class="min-w-0 flex-1 pr-6">
                         <div class="flex items-center gap-2 flex-wrap mb-1">
                             <h3 class="font-heading font-bold text-slate-900 dark:text-white text-lg sm:text-xl truncate">
@@ -132,9 +132,9 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                     </div>
                 </div>
 
-                <!-- Segmented Control Tabs Navigation -->
+                <?php /* Segmented Control Tabs Navigation */ ?>
                 <div class="mt-5 p-1 bg-slate-100/90 dark:bg-white/[0.04] rounded-2xl flex items-center gap-1 overflow-x-auto text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    <!-- Tab 1: ข้อมูลทั่วไป -->
+                    <?php /* Tab 1: ข้อมูลทั่วไป */ ?>
                     <button type="button" 
                             @click="profileTab = 'general'"
                             class="flex-1 min-w-[95px] py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
@@ -143,7 +143,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                         <span>ข้อมูลทั่วไป</span>
                     </button>
 
-                    <!-- Tab 2: ความปลอดภัย -->
+                    <?php /* Tab 2: ความปลอดภัย */ ?>
                     <button type="button" 
                             @click="profileTab = 'security'"
                             class="flex-1 min-w-[95px] py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
@@ -153,7 +153,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                     </button>
 
                     <?php if ($userRole !== 'executive'): ?>
-                        <!-- Tab 3: โครงการที่ดูแล -->
+                        <?php /* Tab 3: โครงการที่ดูแล */ ?>
                         <button type="button" 
                                 @click="profileTab = 'projects'"
                                 class="flex-1 min-w-[95px] py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer relative"
@@ -163,7 +163,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                         </button>
                     <?php endif; ?>
 
-                    <!-- Tab 4: ประวัติการใช้งาน -->
+                    <?php /* Tab 4: ประวัติการใช้งาน */ ?>
                     <button type="button" 
                             @click="profileTab = 'activity'"
                             class="flex-1 min-w-[95px] py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
@@ -174,16 +174,16 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                 </div>
             </div>
 
-            <!-- Modal Content Body (Scrollable) -->
+            <?php /* Modal Content Body (Scrollable) */ ?>
             <div class="overflow-y-auto flex-1 p-6">
                 
-                <!-- TAB 1: ข้อมูลทั่วไป (General Info) -->
+                <?php /* TAB 1: ข้อมูลทั่วไป (General Info) */ ?>
                 <div x-show="profileTab === 'general'" x-cloak class="space-y-5">
                     <form action="<?= \App\Core\Router::url('/profile/update') ?>" method="POST" data-no-spa class="space-y-4">
                         <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                         <input type="hidden" name="redirect" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? '') ?>">
 
-                        <!-- Account Status Card -->
+                        <?php /* Account Status Card */ ?>
                         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between gap-3 text-xs">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -200,7 +200,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Username Field -->
+                            <?php /* Username Field */ ?>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                     ชื่อผู้ใช้งาน (Username) <span class="text-rose-500">*</span>
@@ -215,7 +215,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                                        class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-[#121316] border border-slate-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-slate-900 dark:text-white transition">
                             </div>
 
-                            <!-- Full Name Field -->
+                            <?php /* Full Name Field */ ?>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                     ชื่อ - นามสกุล
@@ -229,7 +229,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                             </div>
                         </div>
 
-                        <!-- Position Field -->
+                        <?php /* Position Field */ ?>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 ตำแหน่งงาน / สังกัด
@@ -242,7 +242,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                                    class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-[#121316] border border-slate-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-slate-900 dark:text-white transition">
                         </div>
 
-                        <!-- Department Info Card -->
+                        <?php /* Department Info Card */ ?>
                         <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/30 flex items-center justify-between text-xs text-blue-900 dark:text-blue-300">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="building" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"></i>
@@ -257,7 +257,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                             <span class="text-[10px] text-blue-600/80 dark:text-blue-400/80">แก้ไขโดยผู้ดูแลระบบ</span>
                         </div>
 
-                        <!-- Form Action Buttons -->
+                        <?php /* Form Action Buttons */ ?>
                         <div class="pt-4 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between shrink-0">
                             <button type="button" 
                                     @click.stop="profileTab = 'security'"
@@ -281,7 +281,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                     </form>
                 </div>
 
-                <!-- TAB 2: ความปลอดภัยและรหัสผ่าน (Security & Password) -->
+                <?php /* TAB 2: ความปลอดภัยและรหัสผ่าน (Security & Password) */ ?>
                 <div x-show="profileTab === 'security'" x-cloak class="space-y-4">
                     <form action="<?= \App\Core\Router::url('/profile/password') ?>" 
                           method="POST" 
@@ -293,23 +293,12 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                               newPass: '', 
                               confirmPass: '' 
                           }"
-                          @submit="
-                              if (newPass.length < 8) { 
-                                  window.notify.warning('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 8 ตัวอักษร'); 
-                                  $event.preventDefault(); 
-                                  return false; 
-                              } 
-                              if (newPass !== confirmPass) { 
-                                  window.notify.warning('รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน'); 
-                                  $event.preventDefault(); 
-                                  return false; 
-                              }
-                          "
+                          @submit="$guard($event, newPass.length < 8, 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 8 ตัวอักษร', newPass !== confirmPass, 'รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน')"
                           class="space-y-4">
                         <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                         <input type="hidden" name="redirect" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? '') ?>">
 
-                        <!-- Security Notice Card -->
+                        <?php /* Security Notice Card */ ?>
                         <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-3">
                             <div class="w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
                                 <i data-lucide="shield-alert" class="w-4 h-4"></i>
@@ -322,7 +311,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                             </div>
                         </div>
 
-                        <!-- Current Password -->
+                        <?php /* Current Password */ ?>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 รหัสผ่านปัจจุบัน <span class="text-rose-500">*</span>
@@ -344,7 +333,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                             </div>
                         </div>
 
-                        <!-- New Password -->
+                        <?php /* New Password */ ?>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 รหัสผ่านใหม่ <span class="text-rose-500">*</span>
@@ -372,7 +361,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                             </div>
                         </div>
 
-                        <!-- Confirm Password -->
+                        <?php /* Confirm Password */ ?>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 ยืนยันรหัสผ่านใหม่ <span class="text-rose-500">*</span>
@@ -400,7 +389,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                             </div>
                         </div>
 
-                        <!-- Form Actions -->
+                        <?php /* Form Actions */ ?>
                         <div class="pt-4 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between shrink-0">
                             <button type="button" 
                                     @click.stop="profileTab = 'general'"
@@ -425,9 +414,9 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                 </div>
 
                 <?php if ($userRole !== 'executive'): ?>
-                <!-- TAB 3: โครงการที่ดูแล (My Assigned Projects & KPI) -->
+                <?php /* TAB 3: โครงการที่ดูแล (My Assigned Projects & KPI) */ ?>
                 <div x-show="profileTab === 'projects'" x-cloak class="space-y-4">
-                    <!-- KPI Cards Grid -->
+                    <?php /* KPI Cards Grid */ ?>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/60 dark:border-blue-800/30 text-center">
                             <div class="text-[11px] font-semibold text-blue-700 dark:text-blue-400">โครงการทั้งหมด</div>
@@ -455,7 +444,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                         </div>
                     </div>
 
-                    <!-- Assigned Projects List -->
+                    <?php /* Assigned Projects List */ ?>
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -507,7 +496,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                                             </span>
                                         </div>
 
-                                        <!-- Progress Bar & Budget -->
+                                        <?php /* Progress Bar & Budget */ ?>
                                         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                                             <span>ความคืบหน้า: <strong class="text-slate-700 dark:text-slate-300"><?= $progVal ?>%</strong></span>
                                             <span>งบประมาณ: <?= \App\Core\Helper::moneyDisplay((float)$proj['budget'], 'inline') ?></span>
@@ -536,7 +525,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
                 </div>
                 <?php endif; ?>
 
-                <!-- TAB 4: ประวัติการใช้งาน (Recent Activity & Audit Log) -->
+                <?php /* TAB 4: ประวัติการใช้งาน (Recent Activity & Audit Log) */ ?>
                 <div x-show="profileTab === 'activity'" x-cloak class="space-y-3">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -596,7 +585,7 @@ $memberSinceText = "สมาชิกตั้งแต่ {$d} {$m} {$y}";
 
             </div>
 
-            <!-- Modal Global Footer -->
+            <?php /* Modal Global Footer */ ?>
             <div class="px-6 py-3 border-t border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.02] flex items-center justify-between shrink-0 text-xs text-slate-400">
                 <div class="flex items-center gap-1.5 text-[11px]">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>

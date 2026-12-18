@@ -107,7 +107,7 @@ $configJson = json_encode([
          @keydown.escape.window="close()"
          <?= !empty($xModel) ? "@select-changed=\"{$xModel} = \$event.detail.value\"" : "" ?>>
 
-        <!-- Hidden input for standard GET/POST form submission -->
+        <?php /* Hidden input for standard GET/POST form submission */ ?>
         <input type="hidden"
                id="<?= htmlspecialchars($id) ?>"
                name="<?= htmlspecialchars($name) ?>"
@@ -117,12 +117,12 @@ $configJson = json_encode([
                <?php if ($required): ?> required <?php endif; ?>
                <?php if ($disabled): ?> disabled <?php endif; ?>>
 
-        <!-- Trigger Button -->
+        <?php /* Trigger Button */ ?>
         <button type="button"
                 @click="toggle()"
-                @keydown.down.prevent="if (!open) { toggle(); } else { navigateOptions('down'); }"
-                @keydown.up.prevent="if (open) { navigateOptions('up'); }"
-                @keydown.enter.prevent="if (open) { selectHighlighted(); } else { toggle(); }"
+                @keydown.down.prevent="!open ? toggle() : navigateOptions('down')"
+                @keydown.up.prevent="open ? navigateOptions('up') : null"
+                @keydown.enter.prevent="open ? selectHighlighted() : toggle()"
                 :aria-expanded="open"
                 aria-haspopup="listbox"
                 <?php if ($disabled): ?> disabled <?php endif; ?>
@@ -136,7 +136,7 @@ $configJson = json_encode([
                     <i data-lucide="<?= htmlspecialchars($icon) ?>" class="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0"></i>
                 <?php endif; ?>
 
-                <!-- Status Dot indicator if selected item has one -->
+                <?php /* Status Dot indicator if selected item has one */ ?>
                 <span x-show="selectedDot" 
                       :class="selectedDot" 
                       class="w-2 h-2 rounded-full shrink-0 shadow-xs <?= htmlspecialchars($initialDot) ?>" 
@@ -156,7 +156,7 @@ $configJson = json_encode([
                 </span>
             </div>
 
-            <!-- Chevron Suffix -->
+            <?php /* Chevron Suffix */ ?>
             <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-1"
                  :class="{ 'rotate-180 !text-emerald-600 dark:text-emerald-400': open }"
                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -164,7 +164,7 @@ $configJson = json_encode([
             </svg>
         </button>
 
-        <!-- Dropdown Popover Menu -->
+        <?php /* Dropdown Popover Menu */ ?>
         <div x-show="open"
              x-cloak
              x-transition:enter="transition ease-out duration-100"
@@ -177,7 +177,7 @@ $configJson = json_encode([
              role="listbox"
              style="display: none;">
 
-            <!-- Quick Search Input if searchable -->
+            <?php /* Quick Search Input if searchable */ ?>
             <div x-show="searchable" class="p-1 pb-1.5 border-b border-slate-100 dark:border-white/[0.06] sticky top-0 bg-white/95 dark:bg-[#181c26]/95 backdrop-blur-xs z-10">
                 <div class="relative">
                     <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
@@ -191,34 +191,34 @@ $configJson = json_encode([
                            class="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-slate-800 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition">
                     <button type="button" 
                             x-show="search" 
-                            @click="search = ''; $refs.searchInput.focus()" 
+                            @click="$do(search = '', $refs.searchInput.focus())" 
                             class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                         <i data-lucide="x" class="w-3 h-3"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Empty Search State -->
+            <?php /* Empty Search State */ ?>
             <div x-show="filteredOptions.length === 0" class="py-4 text-center text-xs text-slate-400 dark:text-slate-500">
                 ไม่พบข้อมูลที่ค้นหา
             </div>
 
-            <!-- Options List -->
+            <?php /* Options List */ ?>
             <template x-for="(opt, idx) in filteredOptions" :key="opt.value + '_' + idx">
                 <button type="button"
                         @click.stop="select(opt)"
                         @mouseenter="highlightedIndex = idx"
                         role="option"
-                        :aria-selected="String(value) === String(opt.value)"
+                        :aria-selected="$str(value) === $str(opt.value)"
                         :class="{
-                            'bg-emerald-50/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold ring-1 ring-emerald-500/25': String(value) === String(opt.value),
-                            'bg-slate-100/70 dark:bg-white/[0.06] text-slate-900 dark:text-white': highlightedIndex === idx && String(value) !== String(opt.value),
-                            'text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10': String(value) !== String(opt.value) && highlightedIndex !== idx
+                            'bg-emerald-50/90 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold ring-1 ring-emerald-500/25': $str(value) === $str(opt.value),
+                            'bg-slate-100/70 dark:bg-white/[0.06] text-slate-900 dark:text-white': highlightedIndex === idx && $str(value) !== $str(opt.value),
+                            'text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/10': $str(value) !== $str(opt.value) && highlightedIndex !== idx
                         }"
                         class="w-full text-left px-3 py-2 text-xs sm:text-sm rounded-xl flex items-center justify-between gap-2 transition-colors cursor-pointer select-none">
                     
                     <div class="flex items-center gap-2.5 min-w-0 flex-1 pointer-events-none">
-                        <!-- Colored Status Dot if provided -->
+                        <?php /* Colored Status Dot if provided */ ?>
                         <span x-show="opt.dot" :class="opt.dot" class="w-2 h-2 rounded-full shrink-0 shadow-xs"></span>
 
                         <div class="min-w-0 flex-1">
@@ -226,14 +226,14 @@ $configJson = json_encode([
                             <span x-show="opt.subtext" x-text="opt.subtext" class="block text-[10px] text-slate-400 dark:text-slate-500 truncate"></span>
                         </div>
 
-                        <!-- Optional Badge (e.g. ปัจจุบัน) -->
+                        <?php /* Optional Badge (e.g. ปัจจุบัน) */ ?>
                         <span x-show="opt.badge" 
                               x-text="opt.badge" 
                               class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0"></span>
                     </div>
 
-                    <!-- Selected Checkmark Icon -->
-                    <svg x-show="String(value) === String(opt.value)"
+                    <?php /* Selected Checkmark Icon */ ?>
+                    <svg x-show="$str(value) === $str(opt.value)"
                          class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 ml-1.5 pointer-events-none"
                          fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>

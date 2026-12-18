@@ -85,20 +85,20 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
 <div class="space-y-5 sm:space-y-6 w-full max-w-full min-w-0">
 
-    <!-- 1. Header Section (Title & Fiscal Year Selector) -->
+    <?php /* 1. Header Section (Title & Fiscal Year Selector) */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 w-full max-w-full">
         <div>
             <h1 class="text-xl sm:text-2xl font-bold font-heading text-slate-900 dark:text-white tracking-tight">Dashboard</h1>
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">ภาพรวมโครงการที่ได้รับการสนับสนุนโดยเงินกองทุนหลักประกันสุขภาพเทศบาล</p>
         </div>
 
-        <!-- Fiscal Year Custom Dropdown (Right) -->
+        <?php /* Fiscal Year Custom Dropdown (Right) */ ?>
         <div class="relative w-full sm:w-auto shrink-0" 
              x-data="fiscalYearDropdown" 
              @click.outside="close()" 
              @keydown.escape.window="close()">
             
-            <!-- Trigger Button -->
+            <?php /* Trigger Button */ ?>
             <button type="button" 
                     id="fiscal-year-selector-btn"
                     @click="toggle()" 
@@ -118,7 +118,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ml-1" :class="{ 'rotate-180': open }"></i>
             </button>
 
-            <!-- Custom Dropdown Menu Panel -->
+            <?php /* Custom Dropdown Menu Panel */ ?>
             <div x-show="open" 
                  x-cloak 
                  style="display: none;"
@@ -136,7 +136,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 </div>
 
                 <div class="space-y-0.5 max-h-60 overflow-y-auto">
-                    <!-- Option: ทุกปีงบประมาณ -->
+                    <?php /* Option: ทุกปีงบประมาณ */ ?>
                     <?php $isAllSelected = (isset($selectedYearId) && $selectedYearId === 'all'); ?>
                     <a href="<?= \App\Core\Router::url('/dashboard') ?>?fiscal_year_id=all"
                        @click="open = false"
@@ -150,7 +150,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                         <?php endif; ?>
                     </a>
 
-                    <!-- Options: รายการปีงบประมาณ (แสดงถึงปีงบประมาณปัจจุบันลงไป) -->
+                    <?php /* Options: รายการปีงบประมาณ (แสดงถึงปีงบประมาณปัจจุบันลงไป) */ ?>
                     <?php if (!empty($fiscalYears)): ?>
                         <?php foreach ($fiscalYears as $fy): ?>
                             <?php 
@@ -177,7 +177,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
     </div>
 
     <?php if (!empty($suggestedYear)): ?>
-        <!-- Alert Banner: แนะนำให้สลับไปยังปีงบประมาณที่มีข้อมูลโครงการ -->
+        <?php /* Alert Banner: แนะนำให้สลับไปยังปีงบประมาณที่มีข้อมูลโครงการ */ ?>
         <div class="p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm">
             <div class="flex items-center gap-2.5 text-amber-900 dark:text-amber-200 min-w-0">
                 <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -195,9 +195,9 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
         </div>
     <?php endif; ?>
 
-    <!-- 2. 5 Primary KPI Metric Cards (Single Clean Row / 2-Col Grid on Mobile) -->
+    <?php /* 2. 5 Primary KPI Metric Cards (Single Clean Row / 2-Col Grid on Mobile) */ ?>
     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-4 w-full max-w-full">
-        <!-- 1. โครงการหลักทั้งหมด (Full width on mobile) -->
+        <?php /* 1. โครงการหลักทั้งหมด (Full width on mobile) */ ?>
         <div class="col-span-2 sm:col-span-1 group relative p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-blue-400/60 dark:hover:border-blue-500/40 transition-all overflow-hidden flex flex-col justify-between">
             <div class="absolute top-0 left-0 right-0 h-1 bg-blue-500"></div>
             <div class="flex items-center justify-between gap-1.5">
@@ -218,7 +218,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </div>
         </div>
 
-        <!-- 2. งบประมาณทั้งหมด -->
+        <?php /* 2. งบประมาณทั้งหมด */ ?>
         <?php $cBudget = \App\Core\Helper::formatMillionCompact((float)($stats['total_budget'] ?? 0)); ?>
         <div class="group relative p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-indigo-400/60 dark:hover:border-indigo-500/40 transition-all overflow-hidden flex flex-col justify-between">
             <div class="absolute top-0 left-0 right-0 h-1 bg-indigo-500"></div>
@@ -242,7 +242,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </div>
         </div>
 
-        <!-- 3. งบประมาณที่เบิกจ่าย -->
+        <?php /* 3. งบประมาณที่เบิกจ่าย */ ?>
         <?php $cDisbursed = \App\Core\Helper::formatMillionCompact((float)($stats['total_disbursed'] ?? 0)); ?>
         <div class="group relative p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-emerald-400/60 dark:hover:border-emerald-500/40 transition-all overflow-hidden flex flex-col justify-between">
             <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-500"></div>
@@ -266,7 +266,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </div>
         </div>
 
-        <!-- 4. งบประมาณคงเหลือ -->
+        <?php /* 4. งบประมาณคงเหลือ */ ?>
         <?php $cRemaining = \App\Core\Helper::formatMillionCompact((float)($stats['total_remaining'] ?? 0)); ?>
         <div class="group relative p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-sky-400/60 dark:hover:border-sky-500/40 transition-all overflow-hidden flex flex-col justify-between">
             <div class="absolute top-0 left-0 right-0 h-1 bg-sky-500"></div>
@@ -290,7 +290,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </div>
         </div>
 
-        <!-- 5. เปอร์เซ็นต์ความสำเร็จเฉลี่ย -->
+        <?php /* 5. เปอร์เซ็นต์ความสำเร็จเฉลี่ย */ ?>
         <div class="group relative p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md hover:border-purple-400/60 dark:hover:border-purple-500/40 transition-all overflow-hidden flex flex-col justify-between">
             <div class="absolute top-0 left-0 right-0 h-1 bg-purple-500"></div>
             <div class="flex items-center justify-between gap-1.5">
@@ -314,10 +314,10 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
         </div>
     </div>
 
-    <!-- 3. Dashboard Charts: status and grade first, then budget, progress, and categories -->
+    <?php /* 3. Dashboard Charts: status and grade first, then budget, progress, and categories */ ?>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full max-w-full">
 
-        <!-- กราฟที่ 1: จำนวนโครงการตามสถานะ (Rule #10.1: 5 Statuses - Full-Width Executive Row) -->
+        <?php /* กราฟที่ 1: จำนวนโครงการตามสถานะ (Rule #10.1: 5 Statuses - Full-Width Executive Row) */ ?>
         <?php
         $statusBaseParams = [];
         if (isset($selectedYearId) && $selectedYearId !== 'all' && $selectedYearId !== '') {
@@ -331,8 +331,10 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             $statusLinks[$stKey] = \App\Core\Router::url('/projects') . '?' . http_build_query(array_merge($statusBaseParams, ['status' => $stKey]));
         }
         ?>
-        <div class="lg:col-span-2 p-5 sm:p-8 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between w-full max-w-full min-w-0 overflow-hidden"
-             x-data="{
+        <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Alpine CSP build: components with methods/getters must be registered, not written inline in x-data
+    function register() { Alpine.data('statusModeToggle', function () { return {
                  statusMode: 'main',
                  switchMode(mode) {
                      this.statusMode = mode;
@@ -340,9 +342,14 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                          window.updateStatusDonutMode(mode);
                      }
                  }
-             }">
+             }; }); }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
+        <div class="lg:col-span-2 p-5 sm:p-8 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between w-full max-w-full min-w-0 overflow-hidden"
+             x-data="statusModeToggle">
             <div>
-                <!-- Title Header & View Mode Switcher -->
+                <?php /* Title Header & View Mode Switcher */ ?>
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-5 border-b border-slate-100 dark:border-white/[0.06] gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -353,7 +360,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">5 สถานะตามเกณฑ์มาตรฐานเทศบาล</p>
                         </div>
                     </div>
-                    <!-- Interactive Toggle: โครงการหลัก vs กิจกรรมหลัก -->
+                    <?php /* Interactive Toggle: โครงการหลัก vs กิจกรรมหลัก */ ?>
                     <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-white/5 border border-slate-200/60 dark:border-white/10 shrink-0 self-start sm:self-auto select-none">
                         <button type="button" 
                                 @click="switchMode('main')" 
@@ -374,9 +381,9 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                     </div>
                 </div>
 
-                <!-- Donut Chart & 5-Item Legend -->
+                <?php /* Donut Chart & 5-Item Legend */ ?>
                 <div class="grid grid-cols-1 xl:grid-cols-12 items-center gap-8 xl:gap-10 py-4 w-full max-w-6xl mx-auto">
-                    <!-- Donut Canvas with Center Text (6 cols) -->
+                    <?php /* Donut Canvas with Center Text (6 cols) */ ?>
                     <div class="xl:col-span-6 flex justify-center items-center min-w-0">
                         <div class="w-64 sm:w-80 xl:w-96 2xl:w-[26rem] relative max-w-full aspect-square mx-auto flex items-center justify-center touch-pan-y" style="touch-action: pan-y;">
                             <canvas id="statusDonutChart"
@@ -406,9 +413,9 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                         </div>
                     </div>
 
-                    <!-- 5-Item Legend (6 cols) -->
+                    <?php /* 5-Item Legend (6 cols) */ ?>
                     <div class="xl:col-span-6 grid gap-2.5 text-sm sm:text-base min-w-0" aria-label="จำนวนโครงการแยกตามสถานะ">
-                        <!-- 1. ยังไม่เริ่ม (Modern Tech Indigo) -->
+                        <?php /* 1. ยังไม่เริ่ม (Modern Tech Indigo) */ ?>
                         <a href="<?= htmlspecialchars($statusLinks['not_started'], ENT_QUOTES, 'UTF-8') ?>"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-indigo-400/70 dark:hover:border-indigo-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
@@ -424,7 +431,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             </div>
                         </a>
 
-                        <!-- 2. กำลังดำเนินการ (Electric Sky Blue) -->
+                        <?php /* 2. กำลังดำเนินการ (Electric Sky Blue) */ ?>
                         <a href="<?= htmlspecialchars($statusLinks['in_progress'], ENT_QUOTES, 'UTF-8') ?>"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-sky-400/70 dark:hover:border-sky-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
@@ -440,7 +447,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             </div>
                         </a>
 
-                        <!-- 3. เสร็จสิ้น (Luminous Jade Mint) -->
+                        <?php /* 3. เสร็จสิ้น (Luminous Jade Mint) */ ?>
                         <a href="<?= htmlspecialchars($statusLinks['completed'], ENT_QUOTES, 'UTF-8') ?>"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-emerald-400/70 dark:hover:border-emerald-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
@@ -456,7 +463,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             </div>
                         </a>
 
-                        <!-- 4. มีปัญหา (Radiant Coral Crimson) -->
+                        <?php /* 4. มีปัญหา (Radiant Coral Crimson) */ ?>
                         <a href="<?= htmlspecialchars($statusLinks['has_problem'], ENT_QUOTES, 'UTF-8') ?>"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-rose-400/70 dark:hover:border-rose-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
@@ -472,7 +479,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             </div>
                         </a>
 
-                        <!-- 5. ยกเลิก (Deep Graphite Slate) -->
+                        <?php /* 5. ยกเลิก (Deep Graphite Slate) */ ?>
                         <a href="<?= htmlspecialchars($statusLinks['cancelled'], ENT_QUOTES, 'UTF-8') ?>"
                            class="px-3 sm:px-4 py-3 sm:py-3.5 rounded-xl bg-slate-50/90 dark:bg-[#12141c] border border-slate-200/80 dark:border-white/[0.08] hover:bg-white dark:hover:bg-[#1a1d28] hover:border-slate-400/70 dark:hover:border-slate-500/40 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 flex items-center justify-between gap-3 transition-all group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
@@ -491,14 +498,14 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 </div>
             </div>
 
-            <!-- Footer Timestamp -->
+            <?php /* Footer Timestamp */ ?>
             <div class="pt-3 mt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
                 <span>Rule #10.1: สถานะ 5 กลุ่ม</span>
                 <span>ข้อมูล ณ วันที่ <?= $currentDateThai ?></span>
             </div>
         </div>
 
-        <!-- สัดส่วนเกรดของโครงการหลัก (รวมโครงการที่ยังไม่ประเมิน - Full-Width Executive Row) -->
+        <?php /* สัดส่วนเกรดของโครงการหลัก (รวมโครงการที่ยังไม่ประเมิน - Full-Width Executive Row) */ ?>
         <div class="lg:col-span-2 p-5 sm:p-8 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between w-full max-w-full min-w-0 overflow-hidden">
             <div>
                 <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-white/[0.06]">
@@ -573,10 +580,10 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </div>
         </div>
 
-        <!-- กราฟที่ 2: งบประมาณ (Rule #10.2: Budget Comparison Chart) -->
+        <?php /* กราฟที่ 2: งบประมาณ (Rule #10.2: Budget Comparison Chart) */ ?>
         <div class="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between w-full max-w-full min-w-0 overflow-hidden">
             <div>
-                <!-- Title Header -->
+                <?php /* Title Header */ ?>
                 <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-white/[0.06]">
                     <div class="flex items-center gap-2 min-w-0">
                         <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -592,7 +599,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                     </span>
                 </div>
 
-                <!-- Budget Bar Chart Canvas -->
+                <?php /* Budget Bar Chart Canvas */ ?>
                 <div class="h-56 sm:h-64 relative w-full max-w-full pt-1 touch-pan-y" style="touch-action: pan-y;">
                     <canvas id="budgetComparisonChart" 
                             data-total-budget="<?= (float)($stats['total_budget'] ?? 0) ?>"
@@ -602,7 +609,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             style="touch-action: pan-y;"></canvas>
                 </div>
 
-                <!-- Bottom Quick Stats Strip -->
+                <?php /* Bottom Quick Stats Strip */ ?>
                 <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-white/[0.06] text-center">
                     <div class="p-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.03]">
                         <span class="text-[10px] text-slate-400 block mb-0.5">งบรวม</span>
@@ -619,18 +626,32 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 </div>
             </div>
 
-            <!-- Footer Timestamp -->
+            <?php /* Footer Timestamp */ ?>
             <div class="pt-3 mt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
                 <span>Rule #10.2: เปรียบเทียบงบประมาณ</span>
                 <span>ข้อมูล ณ วันที่ <?= $currentDateThai ?></span>
             </div>
         </div>
 
-        <!-- กราฟที่ 3: ความก้าวหน้าของโครงการหลัก (Rule #10.3: Top / Bottom Main Projects Horizontal Bar Chart) -->
+        <?php /* กราฟที่ 3: ความก้าวหน้าของโครงการหลัก (Rule #10.3: Top / Bottom Main Projects Horizontal Bar Chart) */ ?>
+        <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Top/Bottom switch of the success chart (Alpine CSP build: logic lives in a registered component)
+    function register() {
+        Alpine.data('successModeToggle', function () {
+            return {
+                mode: 'top',
+                setMode: function (m) { this.mode = m; if (window.toggleProjectSuccessMode) { window.toggleProjectSuccessMode(m); } }
+            };
+        });
+    }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
         <div class="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between w-full max-w-full min-w-0 overflow-hidden"
-             x-data="{ mode: 'top' }">
+             x-data="successModeToggle">
             <div>
-                <!-- Title Header & Toggle Buttons -->
+                <?php /* Title Header & Toggle Buttons */ ?>
                 <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-white/[0.06]">
                     <div class="flex items-center gap-2 min-w-0">
                         <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -641,16 +662,16 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                             <p class="text-[11px] text-slate-400 truncate">Top / Bottom โครงการหลัก (ความก้าวหน้า 0 - 100%)</p>
                         </div>
                     </div>
-                    <!-- Mode Selector Toggle -->
+                    <?php /* Mode Selector Toggle */ ?>
                     <div class="flex items-center bg-slate-100 dark:bg-white/10 p-0.5 rounded-xl text-[11px] font-semibold">
                         <button type="button" 
-                                @click="mode = 'top'; if (window.toggleProjectSuccessMode) window.toggleProjectSuccessMode('top');"
+                                @click="setMode('top')"
                                 :class="mode === 'top' ? 'bg-white dark:bg-[#161922] text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'"
                                 class="px-2.5 py-1 rounded-lg transition cursor-pointer">
                             Top 5
                         </button>
                         <button type="button" 
-                                @click="mode = 'bottom'; if (window.toggleProjectSuccessMode) window.toggleProjectSuccessMode('bottom');"
+                                @click="setMode('bottom')"
                                 :class="mode === 'bottom' ? 'bg-white dark:bg-[#161922] text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'"
                                 class="px-2.5 py-1 rounded-lg transition cursor-pointer">
                             Bottom 5
@@ -658,7 +679,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                     </div>
                 </div>
 
-                <!-- Project Success Horizontal Bar Chart Canvas -->
+                <?php /* Project Success Horizontal Bar Chart Canvas */ ?>
                 <div class="h-64 sm:h-[270px] relative w-full max-w-full pt-1 touch-pan-y" style="touch-action: pan-y;">
                     <canvas id="projectSuccessChart" 
                             data-top='<?= htmlspecialchars(json_encode($stats['top_projects'] ?? [], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>'
@@ -668,17 +689,17 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 </div>
             </div>
 
-            <!-- Footer Timestamp -->
+            <?php /* Footer Timestamp */ ?>
             <div class="pt-3 mt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
                 <span>Rule #10.3: ความก้าวหน้าของโครงการหลัก</span>
                 <span>ข้อมูล ณ วันที่ <?= $currentDateThai ?></span>
             </div>
         </div>
 
-        <!-- กราฟที่ 4: โครงการตามประเภท/หมวดหมู่ (Rule #10.4: Projects by Category Chart) -->
+        <?php /* กราฟที่ 4: โครงการตามประเภท/หมวดหมู่ (Rule #10.4: Projects by Category Chart) */ ?>
         <div class="lg:col-span-2 p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between w-full max-w-full min-w-0 overflow-hidden">
             <div>
-                <!-- Title Header -->
+                <?php /* Title Header */ ?>
                 <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-white/[0.06]">
                     <div class="flex items-center gap-2 min-w-0">
                         <div class="w-7 h-7 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
@@ -694,7 +715,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                     </span>
                 </div>
 
-                <!-- Category Distribution Bar Chart Canvas -->
+                <?php /* Category Distribution Bar Chart Canvas */ ?>
                 <div class="h-64 sm:h-[270px] relative w-full max-w-full pt-1 touch-pan-y" style="touch-action: pan-y;">
                     <?php if (empty($categoryData)): ?>
                         <div class="absolute inset-0 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">ไม่มีข้อมูลโครงการหลัก</div>
@@ -706,7 +727,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 </div>
             </div>
 
-            <!-- Footer Timestamp -->
+            <?php /* Footer Timestamp */ ?>
             <div class="pt-3 mt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
                 <span>Rule #10.4: จัดกลุ่มตามหมวดหมู่</span>
                 <span>ข้อมูล ณ วันที่ <?= $currentDateThai ?></span>
@@ -715,9 +736,9 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
     </div>
 
-    <!-- 5. Row 4: โครงการที่ต้องติดตาม (Watchlist Table with Soft Pills - Rule #14) -->
+    <?php /* 5. Row 4: โครงการที่ต้องติดตาม (Watchlist Table with Soft Pills - Rule #14) */ ?>
     <div class="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow w-full max-w-full min-w-0 overflow-hidden">
-        <!-- Table Title Header -->
+        <?php /* Table Title Header */ ?>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100 dark:border-white/[0.06]">
             <div class="flex items-center gap-2">
                 <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -726,7 +747,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
                 <h2 class="text-base font-bold text-slate-900 dark:text-white font-heading">โครงการที่ต้องติดตาม (Watchlist)</h2>
             </div>
             
-            <!-- Summary Badges for Rule #14 Criteria -->
+            <?php /* Summary Badges for Rule #14 Criteria */ ?>
             <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
                 <?php if (($watchlistSummary['has_problem'] ?? 0) > 0): ?>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 font-semibold">
@@ -824,7 +845,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </table>
         </div>
 
-        <!-- ดูทั้งหมด Button -->
+        <?php /* ดูทั้งหมด Button */ ?>
         <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06] text-center">
             <a href="<?= \App\Core\Router::url('/projects') ?>" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 text-blue-600 dark:text-blue-400 font-semibold hover:bg-blue-50 dark:hover:bg-blue-500/10 transition border border-slate-200/60 dark:border-white/10 text-xs">
                 <span>ดูโครงการทั้งหมด</span>
@@ -833,9 +854,9 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
         </div>
     </div>
 
-    <!-- 6. Row 5: โครงการล่าสุด (Latest Projects Table) -->
+    <?php /* 6. Row 5: โครงการล่าสุด (Latest Projects Table) */ ?>
     <div class="p-4 sm:p-6 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-white/[0.08] shadow-sm hover:shadow-md transition-shadow w-full max-w-full min-w-0 overflow-hidden">
-        <!-- Table Title Header -->
+        <?php /* Table Title Header */ ?>
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-white/[0.06]">
             <div class="flex items-center gap-2">
                 <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -912,7 +933,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
             </table>
         </div>
 
-        <!-- ดูทั้งหมด Button -->
+        <?php /* ดูทั้งหมด Button */ ?>
         <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06] text-center">
             <a href="<?= \App\Core\Router::url('/projects') ?>" class="inline-flex items-center gap-1 px-4 py-1.5 rounded-xl bg-slate-50 dark:bg-white/5 text-blue-600 dark:text-blue-400 font-semibold hover:bg-blue-50 dark:hover:bg-blue-500/10 transition border border-slate-200/60 dark:border-white/10 text-xs">
                 <span>ดูทั้งหมด</span>
@@ -923,7 +944,7 @@ if (isset($selectedYearId) && $selectedYearId !== 'all') {
 
 </div>
 
-<!-- สคริปต์ Chart.js สำหรับกราฟ Dashboard (Data-Driven + IIFE Scoped) -->
+<?php /* สคริปต์ Chart.js สำหรับกราฟ Dashboard (Data-Driven + IIFE Scoped) */ ?>
 <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
 (function() {
     'use strict';

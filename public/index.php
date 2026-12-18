@@ -8,9 +8,13 @@
 
 declare(strict_types=1);
 
-// Error Reporting & Timezone
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
+// Error Reporting & Timezone (Safe default: never expose errors before .env is loaded)
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+// Do not advertise the PHP version (expose_php may be On in php.ini)
+header_remove('X-Powered-By');
 date_default_timezone_set('Asia/Bangkok');
 
 // Performance Optimization: Enable Native Output Compression (Gzip) for dynamic pages & API
@@ -80,10 +84,38 @@ if ($appDebug) {
     error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
     ini_set('display_errors', '0');
     ini_set('log_errors', '1');
+
+    set_exception_handler(static function (\Throwable $e): void {
+        error_log('[Uncaught Exception] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+        if (!headers_sent()) {
+            http_response_code(500);
+            \App\Core\SecurityHeaders::apply();
+            header('Content-Type: text/html; charset=utf-8');
+        }
+        echo '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ข้อผิดพลาดของระบบ</title></head><body><h1>ไม่สามารถดำเนินการได้ชั่วคราว</h1><p>กรุณาลองใหม่อีกครั้ง</p></body></html>';
+        exit;
+    });
 }
 
 // Apply Enterprise Security Headers (CSP, HSTS, X-Frame-Options, etc.)
 \App\Core\SecurityHeaders::apply();
+
+// Defense-in-depth Request Sanitization (Prevent PHP 8 TypeError / DB invalid-UTF8 500 errors on fuzzed inputs)
+foreach (['GET' => &$_GET, 'POST' => &$_POST] as &$bag) {
+    foreach ($bag as $key => $val) {
+        if (!is_scalar($val) && $val !== null) {
+            http_response_code(400);
+            header('Content-Type: text/html; charset=utf-8');
+            echo '<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>400 Bad Request</title></head><body><h1>รูปแบบคำขอไม่ถูกต้อง (400 Bad Request)</h1></body></html>';
+            exit;
+        }
+        if (is_string($val)) {
+            $clean = @iconv('UTF-8', 'UTF-8//IGNORE', $val);
+            $bag[$key] = ($clean !== false) ? $clean : '';
+        }
+    }
+}
+unset($bag);
 
 // Start Session
 \App\Core\Session::start();

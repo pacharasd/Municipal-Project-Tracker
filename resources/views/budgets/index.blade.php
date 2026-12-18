@@ -11,10 +11,13 @@ $totalRemaining = $totalBudget - $totalDisbursed;
 $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) * 100, 2) : 0;
 ?>
 
-<div class="space-y-6" x-data="{ 
-    allBudgets: Object.freeze(<?= htmlspecialchars(json_encode($mainBudgets, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>),
-    allDisbursements: Object.freeze(<?= htmlspecialchars(json_encode($recentDisbursements, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>),
-    subProjects: Object.freeze(<?= htmlspecialchars(json_encode($subProjects, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>),
+<script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Alpine CSP build: components with methods/getters must be registered, not written inline in x-data
+    function register() { Alpine.data('budgetsPage', function () { return { 
+    allBudgets: Object.freeze(<?= json_encode($mainBudgets, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>),
+    allDisbursements: Object.freeze(<?= json_encode($recentDisbursements, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>),
+    subProjects: Object.freeze(<?= json_encode($subProjects, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>),
     
     disburseModalOpen: false,
     selectedSubProject: '',
@@ -159,9 +162,13 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
         this.disbPerPage = (val === 'all') ? 'all' : parseInt(val);
         this.disbPage = 1;
     }
-}">
+}; }); }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
+<div class="space-y-6" x-data="budgetsPage">
 
-    <!-- Page Header -->
+    <?php /* Page Header */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <span class="p-2.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-2xl shadow-sm shrink-0">
@@ -183,9 +190,9 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
         </div>
     </div>
 
-    <!-- 4 Summary Stat Cards -->
+    <?php /* 4 Summary Stat Cards */ ?>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Card 1: Total Budget -->
+        <?php /* Card 1: Total Budget */ ?>
         <div class="bg-white dark:bg-[#181a20] rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-sm relative overflow-hidden group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-heading">งบประมาณรวมทั้งหมด</span>
@@ -202,7 +209,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </div>
         </div>
 
-        <!-- Card 2: Accumulated Disbursed -->
+        <?php /* Card 2: Accumulated Disbursed */ ?>
         <div class="bg-white dark:bg-[#181a20] rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-sm relative overflow-hidden group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-heading">ยอดเบิกจ่ายสะสม</span>
@@ -219,7 +226,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </div>
         </div>
 
-        <!-- Card 3: Remaining Budget -->
+        <?php /* Card 3: Remaining Budget */ ?>
         <div class="bg-white dark:bg-[#181a20] rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-sm relative overflow-hidden group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-heading">งบประมาณคงเหลือ</span>
@@ -236,7 +243,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </div>
         </div>
 
-        <!-- Card 4: Overall Percentage (Redesigned) -->
+        <?php /* Card 4: Overall Percentage (Redesigned) */ ?>
         <div class="bg-white dark:bg-[#181a20] rounded-2xl p-5 border border-slate-200/80 dark:border-white/[0.08] shadow-sm relative overflow-hidden group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-heading">ภาพรวมอัตราการเบิกจ่าย</span>
@@ -255,13 +262,13 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                     </span>
                 </div>
 
-                <!-- Progress Bar Track -->
+                <?php /* Progress Bar Track */ ?>
                 <div class="w-full bg-slate-100 dark:bg-slate-800/90 h-2.5 rounded-full mt-2.5 overflow-hidden shadow-inner p-0.5">
                     <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 h-full rounded-full transition-all duration-700 shadow-xs" 
                          style="width: <?= min(100, $overallPercentage) ?>%"></div>
                 </div>
 
-                <!-- Footer Metric Note (Aligned with Cards 1-3) -->
+                <?php /* Footer Metric Note (Aligned with Cards 1-3) */ ?>
                 <div class="flex items-center gap-1.5 mt-2 text-xs text-slate-500 dark:text-slate-400">
                     <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
                     <span class="truncate">เบิกจ่าย <?= \App\Core\Helper::compactMoney($totalDisbursed)['value'] ?> ล. / เหลือ <?= \App\Core\Helper::compactMoney($totalRemaining)['value'] ?> ล.</span>
@@ -270,7 +277,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
         </div>
     </div>
 
-    <!-- 1. Main Project Budget Ceiling Table -->
+    <?php /* 1. Main Project Budget Ceiling Table */ ?>
     <div class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-white/[0.06] flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div class="flex items-start gap-3 min-w-0">
@@ -286,7 +293,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                 </div>
             </div>
 
-            <!-- Search & Per-Page Controls (Aligned side-by-side on mobile) -->
+            <?php /* Search & Per-Page Controls (Aligned side-by-side on mobile) */ ?>
             <div class="flex items-center gap-2 w-full md:w-auto">
                 <div class="relative flex-1 md:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -294,7 +301,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                            class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none dark:text-white transition">
                 </div>
 
-                <!-- Custom Themed Per-Page Dropdown -->
+                <?php /* Custom Themed Per-Page Dropdown */ ?>
                 <div class="relative shrink-0" x-data="{ openPerPage: false }" @click.outside="openPerPage = false">
                     <button type="button" 
                             @click="openPerPage = !openPerPage" 
@@ -306,7 +313,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </svg>
                     </button>
 
-                    <!-- Themed Dropdown Flyout -->
+                    <?php /* Themed Dropdown Flyout */ ?>
                     <div x-show="openPerPage" 
                          x-cloak
                          x-transition:enter="transition ease-out duration-100"
@@ -324,7 +331,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         <div class="space-y-0.5">
                             <template x-for="opt in [5, 10, 25, 50, 'all']" :key="opt">
                                 <button type="button" 
-                                        @click="setBudgetPerPage(opt); openPerPage = false" 
+                                        @click="$do(setBudgetPerPage(opt), openPerPage = false)" 
                                         class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                         :class="budgetPerPage == opt 
                                             ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20' 
@@ -341,14 +348,14 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </div>
         </div>
 
-        <!-- Mobile Scroll Hint -->
+        <?php /* Mobile Scroll Hint */ ?>
         <div class="md:hidden px-4 py-2 bg-slate-50/50 dark:bg-white/[0.02] border-b border-slate-100 dark:border-white/[0.04] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
             <span class="flex items-center gap-1">
                 <i data-lucide="chevrons-left" class="w-3.5 h-3.5 text-blue-500"></i>
                 <i data-lucide="chevrons-right" class="w-3.5 h-3.5 text-blue-500"></i>
                 <span>เลื่อนแนวนอนเพื่อดูคอลัมน์ทั้งหมด</span>
             </span>
-            <span class="font-mono text-[10px]" x-text="`${filteredBudgets.length} โครงการ`"></span>
+            <span class="font-mono text-[10px]" x-text="'' + (filteredBudgets.length) + ' โครงการ'"></span>
         </div>
 
         <div class="overflow-x-auto overscroll-x-contain">
@@ -384,41 +391,41 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 <div class="text-xs font-medium text-slate-700 dark:text-slate-300" x-text="b.department_name || 'ไม่ระบุ'"></div>
                                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-400 mt-1"
-                                      x-text="`ปีงบฯ ${b.fiscal_year || '-'}`"></span>
+                                      x-text="'ปีงบฯ ' + (b.fiscal_year || '-')"></span>
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs sm:text-sm text-slate-900 dark:text-white" x-text="formatMillionCompact(b.budget).short"></span>
-                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(b.budget).full"></span>
+                                    <span class="font-bold font-mono text-xs sm:text-sm text-slate-900 dark:text-white" x-text="$fmtM(b.budget).short"></span>
+                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM(b.budget).full"></span>
                                 </div>
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs sm:text-sm text-purple-600 dark:text-purple-400" x-text="formatMillionCompact(b.disbursed_amount).short"></span>
-                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(b.disbursed_amount).full"></span>
+                                    <span class="font-bold font-mono text-xs sm:text-sm text-purple-600 dark:text-purple-400" x-text="$fmtM(b.disbursed_amount).short"></span>
+                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM(b.disbursed_amount).full"></span>
                                 </div>
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400" x-text="formatMillionCompact(b.remaining_amount).short"></span>
-                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(b.remaining_amount).full"></span>
+                                    <span class="font-bold font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400" x-text="$fmtM(b.remaining_amount).short"></span>
+                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM(b.remaining_amount).full"></span>
                                 </div>
                             </td>
                             <td class="py-3.5 px-4">
                                 <div class="w-32 mx-auto">
                                     <div class="flex items-center justify-between text-xs mb-1">
-                                        <span class="font-bold font-mono text-slate-700 dark:text-slate-200" x-text="`${b.disbursement_percentage}%`"></span>
-                                        <template x-if="Number(b.disbursement_percentage) >= 100">
+                                        <span class="font-bold font-mono text-slate-700 dark:text-slate-200" x-text="'' + (b.disbursement_percentage) + '%'"></span>
+                                        <template x-if="$num(b.disbursement_percentage) >= 100">
                                             <span class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">ครบงบ</span>
                                         </template>
-                                        <template x-if="Number(b.disbursement_percentage) >= 80 && Number(b.disbursement_percentage) < 100">
+                                        <template x-if="$num(b.disbursement_percentage) >= 80 && $num(b.disbursement_percentage) < 100">
                                             <span class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">ใกล้เต็ม</span>
                                         </template>
                                     </div>
                                     <div class="w-full bg-slate-100 dark:bg-white/10 h-2 rounded-full overflow-hidden">
                                         <div class="h-full rounded-full transition-all duration-500"
-                                             :class="Number(b.disbursement_percentage) > 90 ? 'bg-amber-500' : 'bg-blue-600'"
-                                             :style="`width: ${Math.min(100, Number(b.disbursement_percentage))}%`"></div>
+                                             :class="$num(b.disbursement_percentage) > 90 ? 'bg-amber-500' : 'bg-blue-600'"
+                                             :style="'width: ' + ($min(100, $num(b.disbursement_percentage))) + '%'"></div>
                                     </div>
                                 </div>
                             </td>
@@ -435,7 +442,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </table>
         </div>
 
-        <!-- Budget Pagination Bar -->
+        <?php /* Budget Pagination Bar */ ?>
         <div class="p-4 bg-slate-50/70 dark:bg-[#12141a]/60 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div>
                 <template x-if="filteredBudgets.length > 0">
@@ -448,10 +455,10 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                 </template>
             </div>
 
-            <!-- Page Navigation Buttons -->
+            <?php /* Page Navigation Buttons */ ?>
             <template x-if="totalBudgetPages > 1 && budgetPerPage !== 'all'">
                 <div class="flex items-center gap-1">
-                    <!-- First Page -->
+                    <?php /* First Page */ ?>
                     <button type="button" 
                             @click="budgetPage = 1" 
                             :disabled="budgetPage === 1"
@@ -462,10 +469,10 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </svg>
                     </button>
 
-                    <!-- Previous Page -->
+                    <?php /* Previous Page */ ?>
                     <button type="button" 
                             aria-label="หน้าก่อนหน้า"
-                            @click="if(budgetPage > 1) budgetPage--"
+                            @click="budgetPage > 1 ? budgetPage-- : null"
                             :disabled="budgetPage === 1"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -474,7 +481,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         <span class="hidden sm:inline font-sans">ก่อนหน้า</span>
                     </button>
 
-                    <!-- Numbered Pages -->
+                    <?php /* Numbered Pages */ ?>
                     <div class="flex items-center gap-1">
                         <template x-for="(p, i) in budgetVisiblePages" :key="i">
                             <div>
@@ -495,10 +502,10 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </template>
                     </div>
 
-                    <!-- Next Page -->
+                    <?php /* Next Page */ ?>
                     <button type="button" 
                             aria-label="หน้าถัดไป"
-                            @click="if(budgetPage < totalBudgetPages) budgetPage++"
+                            @click="budgetPage < totalBudgetPages ? budgetPage++ : null"
                             :disabled="budgetPage === totalBudgetPages"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <span class="hidden sm:inline font-sans">ถัดไป</span>
@@ -507,7 +514,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </svg>
                     </button>
 
-                    <!-- Last Page -->
+                    <?php /* Last Page */ ?>
                     <button type="button" 
                             @click="budgetPage = totalBudgetPages" 
                             :disabled="budgetPage === totalBudgetPages"
@@ -522,7 +529,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
         </div>
     </div>
 
-    <!-- 2. Recent Disbursements Log Table -->
+    <?php /* 2. Recent Disbursements Log Table */ ?>
     <div class="bg-white dark:bg-[#181a20] rounded-2xl border border-slate-200/80 dark:border-white/[0.08] shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-white/[0.06] flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div class="flex items-start gap-3 min-w-0">
@@ -538,14 +545,14 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                 </div>
             </div>
 
-            <!-- Search & Per-Page Controls (Aligned side-by-side on mobile) -->
+            <?php /* Search & Per-Page Controls (Aligned side-by-side on mobile) */ ?>
             <div class="flex items-center gap-2 w-full md:w-auto">
                 <div class="relative flex-1 md:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input type="text" x-model="disbSearch" @input="disbPage = 1" placeholder="ค้นหารายการ, ผู้รับเงิน, โครงการ..." 
                            class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:text-white transition">
                 </div>
-                <!-- Custom Themed Per-Page Dropdown -->
+                <?php /* Custom Themed Per-Page Dropdown */ ?>
                 <div class="relative shrink-0" x-data="{ openDisbPerPage: false }" @click.outside="openDisbPerPage = false">
                     <button type="button" 
                             @click="openDisbPerPage = !openDisbPerPage" 
@@ -557,7 +564,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </svg>
                     </button>
 
-                    <!-- Themed Dropdown Flyout -->
+                    <?php /* Themed Dropdown Flyout */ ?>
                     <div x-show="openDisbPerPage" 
                          x-cloak
                          x-transition:enter="transition ease-out duration-100"
@@ -575,7 +582,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         <div class="space-y-0.5">
                             <template x-for="opt in [5, 10, 20, 50, 'all']" :key="opt">
                                 <button type="button" 
-                                        @click="setDisbPerPage(opt); openDisbPerPage = false" 
+                                        @click="$do(setDisbPerPage(opt), openDisbPerPage = false)" 
                                         class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                         :class="disbPerPage == opt 
                                             ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20' 
@@ -592,14 +599,14 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </div>
         </div>
 
-        <!-- Mobile Scroll Hint -->
+        <?php /* Mobile Scroll Hint */ ?>
         <div class="md:hidden px-4 py-2 bg-slate-50/50 dark:bg-white/[0.02] border-b border-slate-100 dark:border-white/[0.04] flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
             <span class="flex items-center gap-1">
                 <i data-lucide="chevrons-left" class="w-3.5 h-3.5 text-emerald-500"></i>
                 <i data-lucide="chevrons-right" class="w-3.5 h-3.5 text-emerald-500"></i>
                 <span>เลื่อนแนวนอนเพื่อดูคอลัมน์ทั้งหมด</span>
             </span>
-            <span class="font-mono text-[10px]" x-text="`${filteredDisbursements.length} รายการ`"></span>
+            <span class="font-mono text-[10px]" x-text="'' + (filteredDisbursements.length) + ' รายการ'"></span>
         </div>
 
         <div class="overflow-x-auto overscroll-x-contain">
@@ -642,8 +649,8 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                             <td class="py-3.5 px-4 whitespace-nowrap text-slate-600 dark:text-slate-400" x-text="d.recipient || '-'"></td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <div class="flex flex-col items-end leading-tight">
-                                    <span class="font-bold font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400" x-text="formatMillionCompact(d.amount).short"></span>
-                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="formatMillionCompact(d.amount).full"></span>
+                                    <span class="font-bold font-mono text-xs sm:text-sm text-emerald-600 dark:text-emerald-400" x-text="$fmtM(d.amount).short"></span>
+                                    <span class="text-[10px] sm:text-[10.5px] text-slate-400 dark:text-slate-500 font-mono mt-0.5" x-text="$fmtM(d.amount).full"></span>
                                 </div>
                             </td>
                             <td class="py-3.5 px-4 whitespace-nowrap text-slate-500 dark:text-slate-400 text-xs" x-text="d.creator_name || 'ระบบ'"></td>
@@ -662,7 +669,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                             <?php if (Auth::isAdmin()): ?>
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <form :action="'<?= Router::url('/budgets/disbursements/') ?>' + d.id + '/delete'" method="POST"
-                                      :data-confirm="`ยืนยันยกเลิกรายการเบิกจ่ายจำนวน ฿${formatCurrency(d.amount)} บาท? (ยอดเงินจะคืนกลับเข้างบโครงการ)`"
+                                      :data-confirm="'ยืนยันยกเลิกรายการเบิกจ่ายจำนวน ฿' + (formatCurrency(d.amount)) + ' บาท? (ยอดเงินจะคืนกลับเข้างบโครงการ)'"
                                       data-confirm-type="danger">
                                     <input type="hidden" name="_token" value="<?= $csrfToken ?>">
                                     <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition cursor-pointer" title="ยกเลิกรายการเบิกจ่าย">
@@ -677,7 +684,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
             </table>
         </div>
 
-        <!-- Disbursements Pagination Bar -->
+        <?php /* Disbursements Pagination Bar */ ?>
         <div class="p-4 bg-slate-50/60 dark:bg-white/[0.01] border-t border-slate-200/80 dark:border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
             <div>
                 <template x-if="filteredDisbursements.length > 0">
@@ -690,10 +697,10 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                 </template>
             </div>
 
-            <!-- Page Navigation Buttons -->
+            <?php /* Page Navigation Buttons */ ?>
             <template x-if="totalDisbPages > 1 && disbPerPage !== 'all'">
                 <div class="flex items-center gap-1">
-                    <!-- First Page -->
+                    <?php /* First Page */ ?>
                     <button type="button" 
                             @click="disbPage = 1" 
                             :disabled="disbPage === 1"
@@ -704,10 +711,10 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </svg>
                     </button>
 
-                    <!-- Prev Page -->
+                    <?php /* Prev Page */ ?>
                     <button type="button" 
                             aria-label="หน้าก่อนหน้า"
-                            @click="if(disbPage > 1) disbPage--"
+                            @click="disbPage > 1 ? disbPage-- : null"
                             :disabled="disbPage === 1"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -716,7 +723,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         <span class="hidden sm:inline font-sans">ก่อนหน้า</span>
                     </button>
 
-                    <!-- Page Numbers -->
+                    <?php /* Page Numbers */ ?>
                     <div class="flex items-center gap-1">
                         <template x-for="(p, i) in disbVisiblePages" :key="i">
                             <div>
@@ -737,10 +744,10 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </template>
                     </div>
 
-                    <!-- Next Page -->
+                    <?php /* Next Page */ ?>
                     <button type="button" 
                             aria-label="หน้าถัดไป"
-                            @click="if(disbPage < totalDisbPages) disbPage++"
+                            @click="disbPage < totalDisbPages ? disbPage++ : null"
                             :disabled="disbPage === totalDisbPages"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <span class="hidden sm:inline font-sans">ถัดไป</span>
@@ -749,7 +756,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                         </svg>
                     </button>
 
-                    <!-- Last Page -->
+                    <?php /* Last Page */ ?>
                     <button type="button" 
                             @click="disbPage = totalDisbPages" 
                             :disabled="disbPage === totalDisbPages"
@@ -764,7 +771,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
         </div>
     </div>
 
-    <!-- Modal: Disburse Budget -->
+    <?php /* Modal: Disburse Budget */ ?>
     <?php if (\App\Core\Auth::canDisburse()): ?>
     <template x-teleport="body">
     <div x-show="disburseModalOpen" 
@@ -802,7 +809,7 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                 <?= Session::csrfField() ?>
                 <input type="hidden" name="redirect" value="<?= Router::url('/budgets') ?>">
 
-                <!-- Select Sub Project -->
+                <?php /* Select Sub Project */ ?>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                         เลือกกิจกรรมหลักที่ทำการเบิกจ่าย <span class="text-rose-500">*</span>
@@ -818,19 +825,19 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                     </select>
                 </div>
 
-                <!-- Info Box When Project Selected -->
+                <?php /* Info Box When Project Selected */ ?>
                 <div x-show="selectedProjectInfo" class="p-3 bg-slate-50 dark:bg-white/[0.03] rounded-xl border border-slate-200 dark:border-white/10 text-xs space-y-1">
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-slate-400">งบประมาณจัดสรร:</span>
-                        <span class="font-bold font-mono text-slate-900 dark:text-white" x-text="`฿${Number(selectedProjectInfo ? selectedProjectInfo.budget : 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}`"></span>
+                        <span class="font-bold font-mono text-slate-900 dark:text-white" x-text="'฿' + ($num(selectedProjectInfo ? selectedProjectInfo.budget : 0).toLocaleString('th-TH', {minimumFractionDigits: 2}))"></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-slate-400">เบิกจ่ายแล้ว:</span>
-                        <span class="font-bold font-mono text-purple-600 dark:text-purple-400" x-text="`฿${Number(selectedProjectInfo ? selectedProjectInfo.disbursed_amount : 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}`"></span>
+                        <span class="font-bold font-mono text-purple-600 dark:text-purple-400" x-text="'฿' + ($num(selectedProjectInfo ? selectedProjectInfo.disbursed_amount : 0).toLocaleString('th-TH', {minimumFractionDigits: 2}))"></span>
                     </div>
                     <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-white/10">
                         <span class="text-slate-700 dark:text-slate-300 font-semibold">งบประมาณคงเหลือ:</span>
-                        <span class="font-bold font-mono text-emerald-600 dark:text-emerald-400" x-text="`฿${Number(selectedProjectInfo ? selectedProjectInfo.remaining : 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}`"></span>
+                        <span class="font-bold font-mono text-emerald-600 dark:text-emerald-400" x-text="'฿' + ($num(selectedProjectInfo ? selectedProjectInfo.remaining : 0).toLocaleString('th-TH', {minimumFractionDigits: 2}))"></span>
                     </div>
                 </div>
 
@@ -854,8 +861,8 @@ $overallPercentage = $totalBudget > 0 ? round(($totalDisbursed / $totalBudget) *
                     </div>
                 </div>
 
-                <!-- Over-budget warning alert in client -->
-                <div x-show="selectedProjectInfo && Number(disburseAmount) > Number(selectedProjectInfo.remaining)" 
+                <?php /* Over-budget warning alert in client */ ?>
+                <div x-show="selectedProjectInfo && $num(disburseAmount) > $num(selectedProjectInfo.remaining)" 
                      class="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-xl text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
                     <i data-lucide="alert-triangle" class="w-4 h-4 flex-shrink-0"></i>
                     <span>คำเตือน: ยอดเบิกจ่ายเกินงบประมาณคงเหลือ (ระบบจะปฏิเสธรายการ เว้นแต่ได้รับสิทธิ์ Administrator Override)</span>

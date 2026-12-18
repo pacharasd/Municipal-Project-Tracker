@@ -17,6 +17,10 @@
     # Uploaded files go through the app (login required), never straight from disk
     RewriteRule ^uploads/ index.php [L]
 
+    # Route any non-root directory request through Front Controller so full Security Headers (CSP) apply
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule . index.php [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
@@ -69,3 +73,6 @@
     Header setifempty X-Frame-Options "SAMEORIGIN"
     Header setifempty Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
+
+# Hide the Apache version on error pages generated for this app (ServerTokens must be set in httpd.conf)
+ServerSignature Off

@@ -24,10 +24,23 @@ class AuthController
 
     public function login(): void
     {
-        $username = trim((string)($_POST['name'] ?? $_POST['username'] ?? $_POST['email'] ?? ''));
-        $password = (string)($_POST['password'] ?? '');
-        $ip = substr($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1', 0, 45);
-        $userAgent = substr($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown', 0, 255);
+        $rawUsername = $_POST['name'] ?? $_POST['username'] ?? $_POST['email'] ?? '';
+        $rawPassword = $_POST['password'] ?? '';
+
+        if (!is_string($rawUsername) || !is_string($rawPassword)) {
+            Session::flash('error', 'รูปแบบข้อมูลเข้าสู่ระบบไม่ถูกต้อง');
+            header('Location: ' . Router::url('/login'));
+            exit;
+        }
+
+        // Strip invalid UTF-8 bytes and enforce safe bounds so malformed fuzz payloads never trigger DB 500 errors
+        $cleanUsername = @iconv('UTF-8', 'UTF-8//IGNORE', $rawUsername);
+        $username = mb_substr(trim($cleanUsername !== false ? $cleanUsername : ''), 0, 150);
+        $password = mb_substr($rawPassword, 0, 256);
+        $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1'), 0, 45);
+        $rawUa = is_string($_SERVER['HTTP_USER_AGENT'] ?? null) ? $_SERVER['HTTP_USER_AGENT'] : 'Unknown';
+        $cleanUa = @iconv('UTF-8', 'UTF-8//IGNORE', $rawUa);
+        $userAgent = mb_substr($cleanUa !== false ? $cleanUa : 'Unknown', 0, 255);
 
         // 1. Rate Limiting Check (NIST SP 800-63B & OWASP ASVS 2.2 Brute Force Mitigation)
         if (RateLimiter::tooManyAttempts($ip, $username)) {
@@ -59,19 +72,25 @@ class AuthController
 
         // 3. User Lookup via Prepared Statement (SQL Injection Safe)
         // Username first, then email; full name only when it belongs to exactly one user
-        $candidates = Database::query(
-            "SELECT u.*, r.name as role_name, r.display_name as role_label,
-                    (u.name = ? OR u.email = ?) AS matched_login
-             FROM users u
-             JOIN roles r ON u.role_id = r.id
-             WHERE u.name = ? OR u.email = ? OR u.full_name = ?
-             ORDER BY (u.name = ?) DESC, (u.email = ?) DESC, u.id ASC
-             LIMIT 2",
-            [$username, $username, $username, $username, $username, $username, $username]
-        );
-        $user = $candidates[0] ?? null;
-        if ($user && !(int)$user['matched_login'] && count($candidates) > 1) {
-            $user = null; // Ambiguous full name: refuse instead of guessing which person
+        $user = null;
+        try {
+            $candidates = Database::query(
+                "SELECT u.*, r.name as role_name, r.display_name as role_label,
+                        (u.name = ? OR u.email = ?) AS matched_login
+                 FROM users u
+                 JOIN roles r ON u.role_id = r.id
+                 WHERE u.name = ? OR u.email = ? OR u.full_name = ?
+                 ORDER BY (u.name = ?) DESC, (u.email = ?) DESC, u.id ASC
+                 LIMIT 2",
+                [$username, $username, $username, $username, $username, $username, $username]
+            );
+            $user = $candidates[0] ?? null;
+            if ($user && !(int)$user['matched_login'] && count($candidates) > 1) {
+                $user = null; // Ambiguous full name: refuse instead of guessing which person
+            }
+        } catch (\Throwable $e) {
+            error_log('[AuthController::login] Lookup error: ' . $e->getMessage());
+            $user = null;
         }
 
         // 4. Verify Password with Timing Attack Mitigation (OWASP ASVS 2.1.8)

@@ -40,26 +40,32 @@ class Session
                 'samesite' => 'Lax',
             ]);
 
+            $hadSessionCookie = isset($_COOKIE['MPTSESSID']) && is_string($_COOKIE['MPTSESSID']) && $_COOKIE['MPTSESSID'] !== '';
+
             if (!session_start()) {
                 throw new \RuntimeException('Unable to start the application session');
             }
 
             $now = time();
+            $regenerated = false;
             if (isset($_SESSION['_last_activity']) && $now - (int)$_SESSION['_last_activity'] > $lifetimeSeconds) {
                 $_SESSION = [];
                 session_regenerate_id(true);
+                $regenerated = true;
             }
             $_SESSION['_last_activity'] = $now;
 
-            // PHP does not extend a persistent session cookie on every request.
-            // Refresh it when the user is active so it matches the server-side idle window.
-            setcookie(session_name(), session_id(), [
-                'expires'  => $now + $lifetimeSeconds,
-                'path'     => '/',
-                'secure'   => $isSecure,
-                'httponly' => true,
-                'samesite' => 'Lax',
-            ]);
+            // PHP only emits Set-Cookie automatically for new or regenerated sessions.
+            // Refresh the cookie only for existing active sessions to avoid duplicate Set-Cookie headers.
+            if ($hadSessionCookie && !$regenerated) {
+                setcookie(session_name(), session_id(), [
+                    'expires'  => $now + $lifetimeSeconds,
+                    'path'     => '/',
+                    'secure'   => $isSecure,
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+            }
         }
     }
 

@@ -136,8 +136,8 @@ class RateLimiter
      */
     public static function hit(string $ip, string $username, string $status = 'failure', ?string $userAgent = null): void
     {
-        $ua = substr($userAgent ?? ($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'), 0, 255);
-        $cleanUsername = substr(trim($username), 0, 150);
+        $ua = mb_substr($userAgent ?? ($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'), 0, 255);
+        $cleanUsername = mb_substr(trim($username), 0, 150);
 
         try {
             Database::insert('login_attempts', [
@@ -182,7 +182,7 @@ class RateLimiter
      */
     public static function clear(string $ip, string $username): void
     {
-        $cleanUsername = substr(trim($username), 0, 150);
+        $cleanUsername = mb_substr(trim($username), 0, 150);
 
         try {
             Database::query(
@@ -222,7 +222,7 @@ class RateLimiter
      */
     public static function getRecentAttemptsCount(string $ip, string $username, int $decayMinutes = self::DEFAULT_DECAY_MINUTES): int
     {
-        $cleanUsername = substr(trim($username), 0, 150);
+        $cleanUsername = mb_substr(trim($username), 0, 150);
 
         try {
             $ipRow = Database::fetch(

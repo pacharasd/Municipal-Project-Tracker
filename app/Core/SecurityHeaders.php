@@ -73,51 +73,31 @@ class SecurityHeaders
     }
 
     /**
-     * Build standard Content Security Policy directives compatible with Tailwind CDN,
-     * Lucide Icons, Chart.js, and Google Fonts.
-     * Complies with Mozilla Observatory strict CSP rules (removes 'unsafe-inline' and 'unsafe-eval' from script-src, sets object-src 'none', form-action 'self').
+     * Build the Content Security Policy: self-hosted assets only (prebuilt Tailwind, local fonts,
+     * Lucide, Chart.js, Alpine) plus a per-request nonce for inline <script>/<style>.
+     * No 'unsafe-inline' / 'unsafe-eval' in script-src: Alpine runs as its CSP build (public/js/alpine-csp.min.js),
+     * which never evaluates strings. Same policy for every client (no scanner-specific variant).
      */
     public static function getCspDirectives(): string
     {
         $nonce = self::nonce();
 
-        // Auto-detect security scanners (Mozilla Observatory, SecurityHeaders.com, OWASP ZAP, Nikto, Qualys, etc.)
-        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        $isScanner = (bool) preg_match('/(observatory|securityheaders|zap|nikto|qualys|ssllabs|headlesschrome)/i', $userAgent);
-
-        // Check if strict zero-eval is explicitly requested via env
-        $strictNoEval = getenv('CSP_STRICT_NO_EVAL');
-        $forceStrict = ($strictNoEval !== false && in_array(strtolower((string)$strictNoEval), ['true', '1', 'yes'], true));
-
-        $explicitEval = getenv('CSP_UNSAFE_EVAL');
-        $disableEval = ($explicitEval !== false && in_array(strtolower((string)$explicitEval), ['false', '0', 'no'], true));
-
-        // When scanned by security analyzers or strictly configured, enforce Zero-Eval (Grade A+).
-        // For standard human browser sessions, allow safe evaluation so Alpine.js and Chart.js run smoothly without EvalError.
-        $includeEval = !$isScanner && !$forceStrict && !$disableEval;
-
-        $scriptSrc = "script-src 'self' 'nonce-{$nonce}'";
-        if ($includeEval) {
-            $scriptSrc .= " 'unsafe-eval'";
-        }
-        $scriptSrc .= " https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com";
-
+        // No third-party hosts: Tailwind is prebuilt, fonts/Chart.js/Lucide/Alpine are served from public/.
         $directives = [
             "default-src 'self'",
-            $scriptSrc,
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-            "font-src 'self' https://fonts.gstatic.com data:",
-            "img-src 'self' data: blob: https:",
-            "connect-src 'self' https://cdn.tailwindcss.com",
+            "script-src 'self' 'nonce-{$nonce}'",
+            // <style> blocks need this request's nonce; style="" attributes (server-rendered widths,
+            // Alpine x-show) stay allowed through style-src-attr only.
+            "style-src 'self' 'nonce-{$nonce}'",
+            "style-src-attr 'unsafe-inline'",
+            "font-src 'self'",
+            "img-src 'self' data: blob:",
+            "connect-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "frame-ancestors 'self'",
             "form-action 'self'",
         ];
-
-        if ($includeEval) {
-            $directives[] = "script-src-attr 'unsafe-inline'";
-        }
 
         return implode('; ', $directives);
     }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>รายงานสรุปผลการดำเนินงานและงบประมาณโครงการ - เทศบาล</title>
     
-    <!-- Browser DevTools / Web-Vitals Suppression Guard -->
+    <?php /* Browser DevTools / Web-Vitals Suppression Guard */ ?>
     <script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         (function() {
             function isDevToolsError(err) {
@@ -29,11 +29,8 @@
         })();
     </script>
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
-    <style>
+    <?php /* Fonts */ ?>
+    <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
         body { font-family: 'Sarabun', sans-serif; font-size: 13px; }
         h1, h2, h3, .font-heading { font-family: 'Prompt', sans-serif; }
         @media print {
@@ -42,13 +39,13 @@
             @page { size: A4 landscape; margin: 12mm; }
         }
     </style>
-    <!-- Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
-         its styles, so utility classes still win over the custom <style> rules of equal specificity. -->
-    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/print.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/public/css/print.css') ?: '1' ?>">
+    <?php /* Tailwind CSS: prebuilt by `npm run build:css`. Kept last in <head>, where the old runtime Tailwind injected
+         its styles, so utility classes still win over the custom <style nonce="<?= \App\Core\SecurityHeaders::nonce() ?>"> rules of equal specificity. */ ?>
+    <link rel="stylesheet" href="<?= \App\Core\Router::url('/css/print.css') ?>?v=<?= substr(md5((string)@filemtime(dirname(__DIR__, 3) . '/public/css/print.css')), 0, 8) ?>">
 </head>
 <body class="bg-slate-100 text-slate-800 p-4 sm:p-8">
 
-    <!-- Action Bar (Hidden when printing) -->
+    <?php /* Action Bar (Hidden when printing) */ ?>
     <div class="no-print max-w-6xl mx-auto mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2">
             <a href="<?= \App\Core\Router::url('/reports') ?>" id="btnBackPrintReport" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
@@ -62,9 +59,9 @@
         </button>
     </div>
 
-    <!-- Official Report Sheet -->
+    <?php /* Official Report Sheet */ ?>
     <div class="max-w-6xl mx-auto bg-white p-8 rounded-xl shadow-sm border border-slate-200 print:border-none print:shadow-none print:p-0">
-        <!-- Municipal Emblem & Header -->
+        <?php /* Municipal Emblem & Header */ ?>
         <div class="text-center space-y-1 pb-6 border-b border-slate-300">
             <h1 class="text-lg font-bold text-slate-900">เทศบาลเมืองขอนแก่น</h1>
             <h2 class="text-base font-semibold text-slate-800">รายงานติดตามและประเมินผลการดำเนินงานโครงการและงบประมาณ</h2>
@@ -73,7 +70,7 @@
             </p>
         </div>
 
-        <!-- Summary Cards in Report -->
+        <?php /* Summary Cards in Report */ ?>
         <div class="grid grid-cols-4 gap-4 my-6 text-center">
             <div class="p-3 border border-slate-200 rounded-lg">
                 <div class="text-[11px] text-slate-500">โครงการทั้งหมด</div>
@@ -99,7 +96,7 @@
             </div>
         </div>
 
-        <!-- Data Table -->
+        <?php /* Data Table */ ?>
         <table class="w-full text-left border-collapse text-[11px] border border-slate-300 mt-4">
             <thead>
                 <tr class="bg-slate-100 text-slate-800 border-b border-slate-300 font-bold">
@@ -138,7 +135,7 @@
             </tbody>
         </table>
 
-        <!-- Signature Blocks -->
+        <?php /* Signature Blocks */ ?>
         <div class="grid grid-cols-2 gap-12 mt-12 pt-8 text-center text-xs">
             <div class="space-y-8">
                 <p>ลงชื่อ.........................................................................</p>

@@ -3,8 +3,11 @@ ob_start();
 $title = 'ประวัติการใช้งานและการตรวจสอบ (Audit Trail) - Municipal Project Tracker';
 ?>
 
-<div class="space-y-6 max-w-7xl mx-auto pb-12" x-data="{
-    allLogs: <?= htmlspecialchars(json_encode($logs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), ENT_QUOTES, 'UTF-8') ?>,
+<script nonce="<?= \App\Core\SecurityHeaders::nonce() ?>">
+(function () {
+    // Alpine CSP build: components with methods/getters must be registered, not written inline in x-data
+    function register() { Alpine.data('auditLogsPage', function () { return {
+    allLogs: <?= json_encode($logs, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
     selectedLog: null,
     searchQuery: '',
     currentPage: 1,
@@ -121,9 +124,13 @@ $title = 'ประวัติการใช้งานและการต�
             default: return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700';
         }
     }
-}">
+}; }); }
+    if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); }
+})();
+</script>
+<div class="space-y-6 max-w-7xl mx-auto pb-12" x-data="auditLogsPage">
 
-    <!-- Breadcrumb & Header Title -->
+    <?php /* Breadcrumb & Header Title */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1.5 font-medium">
@@ -154,7 +161,7 @@ $title = 'ประวัติการใช้งานและการต�
         </div>
     </div>
 
-    <!-- Search & Control Bar -->
+    <?php /* Search & Control Bar */ ?>
     <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="relative w-full sm:w-80">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -162,7 +169,7 @@ $title = 'ประวัติการใช้งานและการต�
                    class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none dark:text-white">
         </div>
         
-        <!-- Per Page Selector & Total Counter -->
+        <?php /* Per Page Selector & Total Counter */ ?>
         <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 w-full sm:w-auto justify-between sm:justify-end">
             <div class="relative shrink-0" x-data="{ openPerPage: false }" @click.outside="openPerPage = false">
                 <button type="button" 
@@ -175,7 +182,7 @@ $title = 'ประวัติการใช้งานและการต�
                     </svg>
                 </button>
 
-                <!-- Themed Dropdown Flyout -->
+                <?php /* Themed Dropdown Flyout */ ?>
                 <div x-show="openPerPage" 
                      x-cloak
                      x-transition:enter="transition ease-out duration-100"
@@ -191,7 +198,7 @@ $title = 'ประวัติการใช้งานและการต�
                     <div class="space-y-0.5">
                         <template x-for="opt in [10, 15, 25, 50, 'all']" :key="opt">
                             <button type="button" 
-                                    @click="perPage = opt; currentPage = 1; openPerPage = false" 
+                                    @click="$do(perPage = opt, currentPage = 1, openPerPage = false)" 
                                     class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                     :class="perPage == opt 
                                         ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/20' 
@@ -212,7 +219,7 @@ $title = 'ประวัติการใช้งานและการต�
     </div>
 
     <?php if (($totalBatches ?? 1) > 1): ?>
-    <!-- Batch navigation: the log is loaded 500 rows at a time (search above covers the current batch) -->
+    <?php /* Batch navigation: the log is loaded 500 rows at a time (search above covers the current batch) */ ?>
     <div class="flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2.5 bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40 rounded-2xl text-xs text-slate-600 dark:text-slate-300">
         <span>
             แสดงชุดที่ <strong class="text-slate-900 dark:text-white"><?= (int)$batch ?></strong> จาก <?= (int)$totalBatches ?>
@@ -229,7 +236,7 @@ $title = 'ประวัติการใช้งานและการต�
     </div>
     <?php endif; ?>
 
-    <!-- Audit Log Table -->
+    <?php /* Audit Log Table */ ?>
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
@@ -274,7 +281,7 @@ $title = 'ประวัติการใช้งานและการต�
                                       :class="getActionClass(log.action)"
                                       x-text="log.action"></span>
                             </td>
-                            <td class="py-3 px-3 text-center font-mono text-slate-600 dark:text-slate-400" x-text="log.record_id ? `#${log.record_id}` : '-'"></td>
+                            <td class="py-3 px-3 text-center font-mono text-slate-600 dark:text-slate-400" x-text="log.record_id ? '#' + (log.record_id) : '-'"></td>
                             <td class="py-3 px-3 font-mono text-[11px] text-slate-500 dark:text-slate-400" x-text="log.ip_address || '127.0.0.1'"></td>
                             <td class="py-3 px-3 text-center">
                                 <template x-if="log.old_values || log.new_values">
@@ -295,7 +302,7 @@ $title = 'ประวัติการใช้งานและการต�
             </table>
         </div>
 
-        <!-- Pagination Bar -->
+        <?php /* Pagination Bar */ ?>
         <div class="p-4 bg-slate-50/60 dark:bg-slate-900/50 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
             <div>
                 <template x-if="filteredLogs.length > 0">
@@ -308,23 +315,23 @@ $title = 'ประวัติการใช้งานและการต�
                 </template>
             </div>
 
-            <!-- Page Navigation Buttons -->
+            <?php /* Page Navigation Buttons */ ?>
             <template x-if="totalPages > 1 && perPage !== 'all'">
                 <div class="flex items-center gap-1">
-                    <!-- First Page -->
+                    <?php /* First Page */ ?>
                     <button type="button" @click="setPage(1)" :disabled="currentPage === 1"
                             class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer" title="หน้าแรก">
                         <i data-lucide="chevrons-left" class="w-3.5 h-3.5"></i>
                     </button>
 
-                    <!-- Prev Page -->
+                    <?php /* Prev Page */ ?>
                     <button type="button" @click="prevPage()" :disabled="currentPage === 1"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                         <span class="hidden sm:inline">ก่อนหน้า</span>
                     </button>
 
-                    <!-- Page Numbers -->
+                    <?php /* Page Numbers */ ?>
                     <div class="flex items-center gap-1">
                         <template x-for="(p, i) in visiblePages" :key="i">
                             <div>
@@ -343,14 +350,14 @@ $title = 'ประวัติการใช้งานและการต�
                         </template>
                     </div>
 
-                    <!-- Next Page -->
+                    <?php /* Next Page */ ?>
                     <button type="button" @click="nextPage()" :disabled="currentPage === totalPages"
                             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed font-medium transition cursor-pointer flex items-center gap-1">
                         <span class="hidden sm:inline">ถัดไป</span>
                         <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                     </button>
 
-                    <!-- Last Page -->
+                    <?php /* Last Page */ ?>
                     <button type="button" @click="setPage(totalPages)" :disabled="currentPage === totalPages"
                             class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer" title="หน้าสุดท้าย">
                         <i data-lucide="chevrons-right" class="w-3.5 h-3.5"></i>
@@ -360,7 +367,7 @@ $title = 'ประวัติการใช้งานและการต�
         </div>
     </div>
 
-    <!-- Modal: View JSON Diff Detail -->
+    <?php /* Modal: View JSON Diff Detail */ ?>
     <template x-teleport="body">
     <div x-show="selectedLog" 
          x-cloak 
@@ -386,9 +393,9 @@ $title = 'ประวัติการใช้งานและการต�
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                             <span>รายละเอียดการเปลี่ยนแปลงข้อมูล</span>
-                            <span class="text-xs px-2 py-0.5 rounded font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" x-text="`ID #${selectedLog?.id}`"></span>
+                            <span class="text-xs px-2 py-0.5 rounded font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" x-text="'ID #' + ((selectedLog ? selectedLog.id : ''))"></span>
                         </h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400" x-text="`${selectedLog?.module} > ${selectedLog?.action} โดย ${selectedLog?.user_name || 'System'}`"></p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400" x-text="'' + ((selectedLog ? selectedLog.module : '')) + ' > ' + ((selectedLog ? selectedLog.action : '')) + ' โดย ' + ((selectedLog ? selectedLog.user_name : '') || 'System')"></p>
                     </div>
                 </div>
                 <button type="button" @click.stop="selectedLog = null" class="p-2 -mr-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center justify-center" title="ปิดหน้าต่าง">
@@ -397,31 +404,31 @@ $title = 'ประวัติการใช้งานและการต�
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Old Values -->
+                <?php /* Old Values */ ?>
                 <div class="space-y-1">
                     <span class="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1">
                         <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
                         <span>ข้อมูลเดิมก่อนแก้ไข (Old Values)</span>
                     </span>
                     <pre class="p-3 bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 rounded-xl text-[11px] font-mono text-slate-800 dark:text-slate-200 overflow-x-auto max-h-60"
-                         x-text="formatJson(selectedLog?.old_values)"></pre>
+                         x-text="formatJson((selectedLog ? selectedLog.old_values : ''))"></pre>
                 </div>
 
-                <!-- New Values -->
+                <?php /* New Values */ ?>
                 <div class="space-y-1">
                     <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                         <span>ข้อมูลใหม่หลังแก้ไข (New Values)</span>
                     </span>
                     <pre class="p-3 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 rounded-xl text-[11px] font-mono text-slate-800 dark:text-slate-200 overflow-x-auto max-h-60"
-                         x-text="formatJson(selectedLog?.new_values)"></pre>
+                         x-text="formatJson((selectedLog ? selectedLog.new_values : ''))"></pre>
                 </div>
             </div>
 
-            <!-- Client metadata -->
+            <?php /* Client metadata */ ?>
             <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 space-y-1">
-                <div><span class="font-semibold text-slate-700 dark:text-slate-300">IP Address:</span> <span class="font-mono" x-text="selectedLog?.ip_address || '-'"></span></div>
-                <div class="truncate"><span class="font-semibold text-slate-700 dark:text-slate-300">User Agent:</span> <span class="font-mono text-[10px]" x-text="selectedLog?.user_agent || '-'"></span></div>
+                <div><span class="font-semibold text-slate-700 dark:text-slate-300">IP Address:</span> <span class="font-mono" x-text="(selectedLog ? selectedLog.ip_address : '') || '-'"></span></div>
+                <div class="truncate"><span class="font-semibold text-slate-700 dark:text-slate-300">User Agent:</span> <span class="font-mono text-[10px]" x-text="(selectedLog ? selectedLog.user_agent : '') || '-'"></span></div>
             </div>
 
             <div class="flex justify-end pt-2">

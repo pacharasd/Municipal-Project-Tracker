@@ -186,12 +186,14 @@ window.categoriesPage = function categoriesPage() {
         }
     };
 }
+// Alpine CSP build: x-data="categoriesPage()" needs a registered component
+;(function () { function register() { Alpine.data('categoriesPage', window.categoriesPage); } if (window.Alpine) { register(); } else { document.addEventListener('alpine:init', register); } })();
 </script>
 
 <div class="space-y-6 max-w-7xl mx-auto pb-12"
      x-data="categoriesPage()">
 
-    <!-- Breadcrumb & Header Title -->
+    <?php /* Breadcrumb & Header Title */ ?>
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <nav class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1.5 font-medium">
@@ -214,27 +216,27 @@ window.categoriesPage = function categoriesPage() {
             </div>
         </div>
 
-        <!-- Action Button & Toolbar -->
+        <?php /* Action Button & Toolbar */ ?>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-            <!-- Search Input (shared across Grid and Table) -->
+            <?php /* Search Input (shared across Grid and Table) */ ?>
             <div class="relative min-w-[220px]">
                 <input type="text" x-model="searchQuery" @input="onSearchChange" placeholder="ค้นหาประเภทโครงการ..." 
                        class="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#181a20] text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-sm">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <button type="button" x-show="searchQuery" @click="searchQuery = ''; onSearchChange();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
+                <button type="button" x-show="searchQuery" @click="$do(searchQuery = '', onSearchChange())" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 cursor-pointer">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
 
-            <!-- View Mode Switcher -->
+            <?php /* View Mode Switcher */ ?>
             <div class="flex items-center p-1 bg-slate-100 dark:bg-white/[0.06] rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold">
-                <button type="button" @click="activeTab = 'grid'; $nextTick(() => { if (window.lucide) lucide.createIcons(); });" 
+                <button type="button" @click="$do(activeTab = 'grid', $icons())" 
                         :class="activeTab === 'grid' ? 'bg-white dark:bg-[#181c26] text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
                         class="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">การ์ดสรุป</span>
                 </button>
-                <button type="button" @click="activeTab = 'table'; $nextTick(() => { if (window.lucide) lucide.createIcons(); });" 
+                <button type="button" @click="$do(activeTab = 'table', $icons())" 
                         :class="activeTab === 'table' ? 'bg-white dark:bg-[#181c26] text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
                         class="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer">
                     <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
@@ -243,7 +245,7 @@ window.categoriesPage = function categoriesPage() {
             </div>
 
             <?php if ($isAdmin): ?>
-                <button type="button" @click="createModal = true; $nextTick(() => { if (window.lucide) lucide.createIcons(); });" 
+                <button type="button" @click="$do(createModal = true, $icons())" 
                         class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-500/20 hover:shadow-lg transition-all cursor-pointer">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>เพิ่มประเภทโครงการ</span>
@@ -252,9 +254,9 @@ window.categoriesPage = function categoriesPage() {
         </div>
     </div>
 
-    <!-- 3 Summary Metrics Cards -->
+    <?php /* 3 Summary Metrics Cards */ ?>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-        <!-- 1. จำนวนหมวดหมู่ทั้งหมด -->
+        <?php /* 1. จำนวนหมวดหมู่ทั้งหมด */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-emerald-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">หมวดหมู่ทั้งหมด</span>
@@ -271,7 +273,7 @@ window.categoriesPage = function categoriesPage() {
             </p>
         </div>
 
-        <!-- 2. งบประมาณรวมทุกหมวดหมู่ -->
+        <?php /* 2. งบประมาณรวมทุกหมวดหมู่ */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-blue-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">งบประมาณรวมทุกหมวด</span>
@@ -293,7 +295,7 @@ window.categoriesPage = function categoriesPage() {
             </div>
         </div>
 
-        <!-- 3. ความคืบหน้าเฉลี่ยรวม -->
+        <?php /* 3. ความคืบหน้าเฉลี่ยรวม */ ?>
         <div class="p-5 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm relative overflow-hidden group hover:border-purple-500/40 transition-all">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-heading">ความคืบหน้าเฉลี่ยรวม</span>
@@ -316,7 +318,7 @@ window.categoriesPage = function categoriesPage() {
         </div>
     </div>
 
-    <!-- TAB 1: Grid Cards View -->
+    <?php /* TAB 1: Grid Cards View */ ?>
     <div x-show="activeTab === 'grid'" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             <?php foreach ($categories as $cat): ?>
@@ -332,7 +334,7 @@ window.categoriesPage = function categoriesPage() {
                 <div x-show="isGridVisible(<?= $cat['id'] ?>)"
                      class="bg-white dark:bg-[#181a20] rounded-3xl border border-slate-200/80 dark:border-white/10 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
                     <div>
-                        <!-- Card Top: Category ID, Title & Action Menu -->
+                        <?php /* Card Top: Category ID, Title & Action Menu */ ?>
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
@@ -345,7 +347,7 @@ window.categoriesPage = function categoriesPage() {
                                 </div>
                             </div>
 
-                            <!-- Dropdown Actions for Admin -->
+                            <?php /* Dropdown Actions for Admin */ ?>
                             <?php if ($isAdmin): ?>
                                 <div class="flex items-center gap-1 shrink-0">
                                     <button type="button" 
@@ -362,12 +364,12 @@ window.categoriesPage = function categoriesPage() {
                             <?php endif; ?>
                         </div>
 
-                        <!-- Category Description -->
+                        <?php /* Category Description */ ?>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5 line-clamp-2 leading-relaxed min-h-[36px]">
                             <?= htmlspecialchars($cat['description'] ?: 'ไม่มีรายละเอียดคำอธิบายเพิ่มเติมสำหรับหมวดหมู่นี้') ?>
                         </p>
 
-                        <!-- Stats Pill Grid -->
+                        <?php /* Stats Pill Grid */ ?>
                         <div class="grid grid-cols-2 gap-2.5 mt-4 p-3 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/[0.05]">
                             <div>
                                 <span class="text-[10px] uppercase font-bold text-slate-400">โครงการหลัก</span>
@@ -385,7 +387,7 @@ window.categoriesPage = function categoriesPage() {
                             </div>
                         </div>
 
-                        <!-- Budget & Disbursement Bar -->
+                        <?php /* Budget & Disbursement Bar */ ?>
                         <div class="mt-4 space-y-1.5">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-slate-500 dark:text-slate-400">งบประมาณที่ได้รับ</span>
@@ -400,7 +402,7 @@ window.categoriesPage = function categoriesPage() {
                             </div>
                         </div>
 
-                        <!-- Progress Average Status -->
+                        <?php /* Progress Average Status */ ?>
                         <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06]">
                             <div class="flex items-center justify-between text-xs mb-1.5">
                                 <span class="text-slate-500 dark:text-slate-400 font-medium">ความคืบหน้าเฉลี่ย</span>
@@ -413,7 +415,7 @@ window.categoriesPage = function categoriesPage() {
                         </div>
                     </div>
 
-                    <!-- Footer Card Action: Filter Projects -->
+                    <?php /* Footer Card Action: Filter Projects */ ?>
                     <div class="mt-5 pt-3 border-t border-slate-100 dark:border-white/[0.06]">
                         <a href="<?= Router::url('/projects?fiscal_year_id=all&category_id=' . $cat['id']) ?>" 
                            class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-emerald-50 dark:hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer">
@@ -424,7 +426,7 @@ window.categoriesPage = function categoriesPage() {
                 </div>
             <?php endforeach; ?>
 
-            <!-- Empty State when no categories exist at all -->
+            <?php /* Empty State when no categories exist at all */ ?>
             <div x-show="allCategories.length === 0" style="display: none;" class="col-span-full p-12 text-center bg-white dark:bg-[#181a20] rounded-3xl border border-dashed border-slate-200 dark:border-white/10 shadow-sm">
                 <div class="w-16 h-16 rounded-3xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 border border-emerald-500/20 shadow-sm">
                     <i data-lucide="folder-plus" class="w-8 h-8"></i>
@@ -450,20 +452,20 @@ window.categoriesPage = function categoriesPage() {
                 </div>
             </div>
 
-            <!-- Empty State when search returns 0 results -->
+            <?php /* Empty State when search returns 0 results */ ?>
             <div x-show="allCategories.length > 0 && filteredCategories.length === 0" style="display: none;" class="col-span-full p-12 text-center bg-white dark:bg-[#181a20] rounded-3xl border border-dashed border-slate-200 dark:border-white/10">
                 <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-white/[0.05] text-slate-400 flex items-center justify-center mx-auto mb-3">
                     <i data-lucide="search-x" class="w-6 h-6"></i>
                 </div>
                 <h4 class="text-sm font-bold text-slate-800 dark:text-slate-200">ไม่พบประเภทโครงการที่ค้นหา</h4>
                 <p class="text-xs text-slate-400 mt-1">ไม่มีหมวดหมู่ที่ตรงกับ "<span class="font-semibold text-slate-600 dark:text-slate-300" x-text="searchQuery"></span>"</p>
-                <button type="button" @click="searchQuery = ''; onSearchChange();" class="mt-3.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition cursor-pointer">
+                <button type="button" @click="$do(searchQuery = '', onSearchChange())" class="mt-3.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition cursor-pointer">
                     ล้างคำค้นหา
                 </button>
             </div>
         </div>
 
-        <!-- Grid View Pagination Bar -->
+        <?php /* Grid View Pagination Bar */ ?>
         <div x-show="filteredCategories.length > 0" class="p-4 rounded-2xl bg-white dark:bg-[#181a20] border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div class="flex items-center gap-3">
                 <span class="text-slate-500 dark:text-slate-400">
@@ -482,7 +484,7 @@ window.categoriesPage = function categoriesPage() {
                         </svg>
                     </button>
 
-                    <!-- Themed Dropdown Flyout (Pops Up) -->
+                    <?php /* Themed Dropdown Flyout (Pops Up) */ ?>
                     <div x-show="openGridPerPage" 
                          x-cloak
                          x-transition:enter="transition ease-out duration-100"
@@ -498,7 +500,7 @@ window.categoriesPage = function categoriesPage() {
                         <div class="space-y-0.5">
                             <template x-for="opt in [6, 9, 12, 'all']" :key="opt">
                                 <button type="button" 
-                                        @click="setGridPerPage(opt); openGridPerPage = false" 
+                                        @click="$do(setGridPerPage(opt), openGridPerPage = false)" 
                                         class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                         :class="gridPerPage == opt 
                                             ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20' 
@@ -514,7 +516,7 @@ window.categoriesPage = function categoriesPage() {
                 </div>
             </div>
 
-            <!-- Pagination buttons -->
+            <?php /* Pagination buttons */ ?>
             <template x-if="gridTotalPages > 1 && gridPerPage !== 'all'">
                 <div class="flex items-center gap-1">
                     <button type="button" @click="setGridPage(1)" :disabled="gridPage === 1"
@@ -551,7 +553,7 @@ window.categoriesPage = function categoriesPage() {
         </div>
     </div>
 
-    <!-- TAB 2: Table Comparison View -->
+    <?php /* TAB 2: Table Comparison View */ ?>
     <div x-show="activeTab === 'table'" class="bg-white dark:bg-[#181a20] rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -651,7 +653,7 @@ window.categoriesPage = function categoriesPage() {
                         </tr>
                     <?php endforeach; ?>
 
-                    <!-- Empty state in Table when allCategories is empty -->
+                    <?php /* Empty state in Table when allCategories is empty */ ?>
                     <tr x-show="allCategories.length === 0" style="display: none;">
                         <td colspan="8" class="text-center py-12 text-slate-400">
                             <div class="flex flex-col items-center justify-center">
@@ -662,7 +664,7 @@ window.categoriesPage = function categoriesPage() {
                         </td>
                     </tr>
 
-                    <!-- Empty state in Table when search returns 0 -->
+                    <?php /* Empty state in Table when search returns 0 */ ?>
                     <tr x-show="allCategories.length > 0 && filteredCategories.length === 0" style="display: none;">
                         <td colspan="8" class="text-center py-10 text-slate-400">
                             <div class="flex flex-col items-center justify-center">
@@ -676,7 +678,7 @@ window.categoriesPage = function categoriesPage() {
             </table>
         </div>
 
-        <!-- Table View Pagination Bar -->
+        <?php /* Table View Pagination Bar */ ?>
         <div x-show="filteredCategories.length > 0" class="p-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div class="flex items-center gap-3">
                 <span class="text-slate-500 dark:text-slate-400">
@@ -695,7 +697,7 @@ window.categoriesPage = function categoriesPage() {
                         </svg>
                     </button>
 
-                    <!-- Themed Dropdown Flyout (Pops Up) -->
+                    <?php /* Themed Dropdown Flyout (Pops Up) */ ?>
                     <div x-show="openTablePerPage" 
                          x-cloak
                          x-transition:enter="transition ease-out duration-100"
@@ -711,7 +713,7 @@ window.categoriesPage = function categoriesPage() {
                         <div class="space-y-0.5">
                             <template x-for="opt in [10, 20, 50, 'all']" :key="opt">
                                 <button type="button" 
-                                        @click="setTablePerPage(opt); openTablePerPage = false" 
+                                        @click="$do(setTablePerPage(opt), openTablePerPage = false)" 
                                         class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center justify-between transition cursor-pointer"
                                         :class="tablePerPage == opt 
                                             ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/20' 
@@ -727,7 +729,7 @@ window.categoriesPage = function categoriesPage() {
                 </div>
             </div>
 
-            <!-- Pagination buttons -->
+            <?php /* Pagination buttons */ ?>
             <template x-if="tableTotalPages > 1 && tablePerPage !== 'all'">
                 <div class="flex items-center gap-1">
                     <button type="button" @click="setTablePage(1)" :disabled="tablePage === 1"
@@ -764,7 +766,7 @@ window.categoriesPage = function categoriesPage() {
         </div>
     </div>
 
-    <!-- MODAL 1: Create New Category -->
+    <?php /* MODAL 1: Create New Category */ ?>
     <?php if ($isAdmin): ?>
     <template x-teleport="body">
     <div x-show="createModal" 
@@ -786,7 +788,7 @@ window.categoriesPage = function categoriesPage() {
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100">
             
-            <!-- Modal Header -->
+            <?php /* Modal Header */ ?>
             <div class="p-6 pb-4 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -802,11 +804,11 @@ window.categoriesPage = function categoriesPage() {
                 </button>
             </div>
 
-            <!-- Modal Form -->
+            <?php /* Modal Form */ ?>
             <form action="<?= Router::url('/categories') ?>" method="POST" class="p-6 space-y-4">
                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
-                <!-- Name -->
+                <?php /* Name */ ?>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         ชื่อประเภทโครงการ <span class="text-rose-500">*</span>
@@ -816,7 +818,7 @@ window.categoriesPage = function categoriesPage() {
                     <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">ความยาว 2 - 255 ตัวอักษร (รองรับชื่อหมวดหมู่ตามระเบียบ สปสช. / กองทุนสุขภาพ)</p>
                 </div>
 
-                <!-- Description -->
+                <?php /* Description */ ?>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         รายละเอียดคำอธิบาย
@@ -825,7 +827,7 @@ window.categoriesPage = function categoriesPage() {
                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-[#12141a] text-slate-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
                 </div>
 
-                <!-- Form Buttons -->
+                <?php /* Form Buttons */ ?>
                 <div class="pt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-end gap-2.5">
                     <button type="button" @click="createModal = false"
                             class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] transition cursor-pointer">
@@ -843,7 +845,7 @@ window.categoriesPage = function categoriesPage() {
     </template>
     <?php endif; ?>
 
-    <!-- MODAL 2: Edit Category -->
+    <?php /* MODAL 2: Edit Category */ ?>
     <?php if ($isAdmin): ?>
     <template x-teleport="body">
     <div x-show="editModal" 
@@ -865,7 +867,7 @@ window.categoriesPage = function categoriesPage() {
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100">
             
-            <!-- Modal Header -->
+            <?php /* Modal Header */ ?>
             <div class="p-6 pb-4 border-b border-slate-100 dark:border-white/[0.06] flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/20">
@@ -881,11 +883,11 @@ window.categoriesPage = function categoriesPage() {
                 </button>
             </div>
 
-            <!-- Modal Form -->
+            <?php /* Modal Form */ ?>
             <form :action="'<?= Router::url('/categories/') ?>' + editData.id + '/update'" method="POST" class="p-6 space-y-4">
                 <input type="hidden" name="_token" value="<?= $csrfToken ?>">
 
-                <!-- Name -->
+                <?php /* Name */ ?>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         ชื่อประเภทโครงการ <span class="text-rose-500">*</span>
@@ -895,7 +897,7 @@ window.categoriesPage = function categoriesPage() {
                     <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">ความยาว 2 - 255 ตัวอักษร (รองรับชื่อหมวดหมู่ตามระเบียบ สปสช. / กองทุนสุขภาพ)</p>
                 </div>
 
-                <!-- Description -->
+                <?php /* Description */ ?>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         รายละเอียดคำอธิบาย
@@ -904,7 +906,7 @@ window.categoriesPage = function categoriesPage() {
                               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/10 bg-slate-50 dark:bg-[#12141a] text-slate-900 dark:text-white text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
                 </div>
 
-                <!-- Form Buttons -->
+                <?php /* Form Buttons */ ?>
                 <div class="pt-4 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-end gap-2.5">
                     <button type="button" @click="editModal = false"
                             class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] transition cursor-pointer">
@@ -922,7 +924,7 @@ window.categoriesPage = function categoriesPage() {
     </template>
     <?php endif; ?>
 
-    <!-- MODAL 3: Delete Confirmation Modal (with Safety Protection) -->
+    <?php /* MODAL 3: Delete Confirmation Modal (with Safety Protection) */ ?>
     <?php if ($isAdmin): ?>
     <template x-teleport="body">
     <div x-show="deleteModal" 
@@ -945,7 +947,7 @@ window.categoriesPage = function categoriesPage() {
              x-transition:enter-end="opacity-100 scale-100">
             
             <div class="p-6 text-center">
-                <!-- Icon based on linked project count -->
+                <?php /* Icon based on linked project count */ ?>
                 <div class="w-14 h-14 rounded-3xl mx-auto flex items-center justify-center mb-4"
                      :class="deleteData.project_count > 0 ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'">
                     <i x-show="deleteData.project_count > 0" data-lucide="alert-triangle" class="w-7 h-7"></i>
@@ -957,7 +959,7 @@ window.categoriesPage = function categoriesPage() {
                     ประเภท: <strong class="text-slate-800 dark:text-slate-200 font-semibold" x-text="deleteData.name"></strong>
                 </p>
 
-                <!-- Warning if projects are linked -->
+                <?php /* Warning if projects are linked */ ?>
                 <template x-if="deleteData.project_count > 0">
                     <div class="mt-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-left">
                         <div class="flex items-start gap-2.5">
@@ -979,14 +981,14 @@ window.categoriesPage = function categoriesPage() {
                 </template>
             </div>
 
-            <!-- Modal Footer Buttons -->
+            <?php /* Modal Footer Buttons */ ?>
             <div class="p-4 bg-slate-50 dark:bg-white/[0.02] border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-end gap-2.5">
                 <button type="button" @click="deleteModal = false"
                         class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05] transition cursor-pointer">
                     ปิดหน้าต่าง
                 </button>
 
-                <!-- Delete Form only enabled if project_count === 0 -->
+                <?php /* Delete Form only enabled if project_count === 0 */ ?>
                 <template x-if="deleteData.project_count === 0">
                     <form :action="'<?= Router::url('/categories/') ?>' + deleteData.id + '/delete'" method="POST">
                         <input type="hidden" name="_token" value="<?= $csrfToken ?>">
